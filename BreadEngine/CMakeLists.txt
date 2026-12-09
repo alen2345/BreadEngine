@@ -1,0 +1,27 @@
+﻿#Engine Executable
+add_executable(BreadEngine
+	BreadEngine.cpp
+	BreadEngine.h
+	Application.cpp
+	Application.h
+)
+
+#Enabel C++20
+target_compile_features(BreadEngine PRIVATE cxx_std_20)
+
+#Include Directories
+target_include_directories(BreadEngine PRIVATE
+	${CMAKE_CURRENT_SOURCE_DIR}
+)
+
+#Libraries
+target_link_libraries(BreadEngine PRIVATE
+	SDL3::SDL3
+	glm::glm
+	glad::glad
+)
+
+#MSVC COMPILER FLAGS
+if(MSVC)
+	target_compile_options(BreadEngine PRIVATE /W4 /permissive-)
+endif()

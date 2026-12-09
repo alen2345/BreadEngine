@@ -4,7 +4,8 @@ add_executable(BreadEngine
 	BreadEngine.h
 	Application.cpp
 	Application.h
-)
+	Shader.cpp
+	Shader.h)
 
 #Enabel C++20
 target_compile_features(BreadEngine PRIVATE cxx_std_20)
@@ -25,3 +26,13 @@ target_link_libraries(BreadEngine PRIVATE
 if(MSVC)
 	target_compile_options(BreadEngine PRIVATE /W4 /permissive-)
 endif()
+
+#Exe build hold
+add_custom_target(CopyShaders ALL
+	COMMAND ${CMAKE_COMMAND} -E copy_directory
+		${CMAKE_CURRENT_SOURCE_DIR}/shaders
+		$<TARGET_FILE_DIR:BreadEngine>/shaders
+	COMMENT "Copying shaders"
+)
+
+add_dependencies(BreadEngine CopyShaders)

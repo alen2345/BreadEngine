@@ -74,7 +74,7 @@ bool Application::Init()
 
 	if (!m_Texture.LoadFromFile(base + "textures/test.png"))
 	{
-		std::printf("No test.png found, using checkerboard\n");
+		std::printf("No test.png found, using checkerboard texture\n");
 		m_Texture.CreateChecker();
 	}
 
@@ -82,8 +82,8 @@ bool Application::Init()
 	{   -0.5f, -0.5f, 0.5f, 0, 0,  0.5f, -0.5f, 0.5f, 1, 0,  0.5f, 0.5f, 0.5f, 1, 1,  -0.5f, 0.5f, 0.5f, 0, 1, //front
 		0.5f, -0.5f, -0.5f, 0, 0,  -0.5f, -0.5f, -0.5f, 1, 0,  -0.5f, 0.5f, -0.5f, 1, 1,  0.5f, 0.5f, -0.5f, 0, 1, //back
 		0.5f, -0.5f, 0.5f, 0, 0,  0.5f, -0.5f, -0.5f, 1, 0,  0.5f, 0.5f, -0.5f, 1, 1,  0.5f, 0.5f, 0.5f, 0, 1, //right
-		-0.5f, -0.5f, -0.5f, 0, 0,  -0.5f, -0.5f, 0.5f, 1, 0,  -0.5f, 0.5f, 0.5f, 1, 1,  -0.5f, 0.5, -0.5f, 0, 1,//left
-		-0.5f, 0.5, 0.5f, 0, 0,  0.5f, 0.5f, 0.5f, 1, 0,  0.5f, 0.5f, -0.5f, 1, 1,  -0.5f, 0.5f, -0.5f, 0, 1,//top
+		-0.5f, -0.5f, -0.5f, 0, 0,  -0.5f, -0.5f, 0.5f, 1, 0,  -0.5f, 0.5f, 0.5f, 1, 1,  -0.5f, 0.5f, -0.5f, 0, 1,//left
+		-0.5f, 0.5f, 0.5f, 0, 0,  0.5f, 0.5f, 0.5f, 1, 0,  0.5f, 0.5f, -0.5f, 1, 1,  -0.5f, 0.5f, -0.5f, 0, 1,//top
 		-0.5f, -0.5f, -0.5f, 0, 0,  0.5f, -0.5f, -0.5f, 1, 0,  0.5f, -0.5f, 0.5f, 1, 1,  -0.5f, -0.5f, 0.5f, 0, 1//bottom
 	};
 
@@ -178,7 +178,7 @@ void Application::Update(float dt)
 	glm::vec2 d = m_Input.GetMouseDelta();
 	m_Camera.yaw += d.x * sensitivity; // left and right
 	m_Camera.pitch -= d.y * sensitivity; // up and down
-	m_Camera.pitch = glm::clamp(m_Camera.pitch, -90.0f, 90.0f);
+	m_Camera.pitch = glm::clamp(m_Camera.pitch, -89.0f, 89.0f);
 
 	float speed = 4.0f;
 	if (m_Input.IsKeyDown(SDL_SCANCODE_LSHIFT)) speed *= 3.0f;
@@ -188,6 +188,7 @@ void Application::Update(float dt)
 	glm::vec3 up(0.0f, 1.0f, 0.0f);
 
 	glm::vec3 move(0.0f);
+	//movement keys
 	if (m_Input.IsKeyDown(SDL_SCANCODE_W)) move += forward;
 	if (m_Input.IsKeyDown(SDL_SCANCODE_S)) move -= forward; // backward
 	if (m_Input.IsKeyDown(SDL_SCANCODE_D)) move += right;

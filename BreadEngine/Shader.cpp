@@ -105,22 +105,32 @@ Shader::~Shader() { Destroy(); }
 void Shader::Bind() const { glUseProgram(m_Program); }
 void Shader::Unbind() { glUseProgram(0); }
 
+static GLint Loc(GLuint program, const char* name)
+{
+	GLint loc = glGetUniformLocation(program, name);
+	if (loc == -1)
+	{
+		std::printf("WARNING: uniform '%s' not found (or unused) in shader\n", name);
+	}
+	return loc;
+}
+
 void Shader::SetInt(const char* name, int v) const
 {
-	glUniform1i(glGetUniformLocation(m_Program, name), v);
+	glUniform1i(Loc(m_Program, name), v);
 }
 
 void Shader::SetFloat(const char* name, float v) const
 {
-	glUniform1f(glGetUniformLocation(m_Program, name), v);
+	glUniform1f(Loc(m_Program, name), v);
 }
 
 void Shader::SetVec3(const char* name, const glm::vec3& v) const
 {
-	glUniform3fv(glGetUniformLocation(m_Program, name), 1, glm::value_ptr(v));
+	glUniform3fv(Loc(m_Program, name), 1, glm::value_ptr(v));
 }
 
 void Shader::SetMat4(const char* name, const glm::mat4& m) const
 {
-	glUniformMatrix4fv(glGetUniformLocation(m_Program, name), 1, GL_FALSE, glm::value_ptr(m));
+	glUniformMatrix4fv(Loc(m_Program, name), 1, GL_FALSE, glm::value_ptr(m));
 }

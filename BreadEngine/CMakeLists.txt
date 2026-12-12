@@ -17,7 +17,7 @@ add_executable(BreadEngine
 	Texture.h
 )
 
-#Enabel C++20
+#Enable C++20
 target_compile_features(BreadEngine PRIVATE cxx_std_20)
 
 #Include Directories

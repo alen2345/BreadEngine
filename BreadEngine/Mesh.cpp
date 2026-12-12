@@ -4,9 +4,9 @@
 bool Mesh::Create(const std::vector<float>& vertices,
 				const std::vector<unsigned int>& indices)
 {
-	const int stride = 5 * sizeof(float);
-
 	Destroy();
+
+	const int stride = 5 * sizeof(float);
 
 	if (vertices.empty() || indices.empty())
 	{
@@ -17,7 +17,7 @@ bool Mesh::Create(const std::vector<float>& vertices,
 
 	glGenVertexArrays(1, &m_VAO);
 	glGenBuffers(1, &m_VBO);
-	glGenBuffers(1, &m_EBO);
+	glGenBuffers(1, &m_EBO); 
 
 	glBindVertexArray(m_VAO);
 
@@ -65,6 +65,8 @@ void Mesh::Destroy()
 		glDeleteVertexArrays(1, &m_VAO);
 		m_VAO = 0;
 	}
+
+	m_IndexCount = 0;
 }
 
 Mesh::~Mesh()

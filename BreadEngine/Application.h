@@ -2,6 +2,8 @@
 
 #include <SDL3/SDL_video.h>
 #include "Shader.h"
+#include "Mesh.h"
+
 class Application
 {
 public:
@@ -26,7 +28,5 @@ private:
 	bool m_Running = false;
 
 	Shader m_Shader;
-
-	unsigned int m_VAO = 0; // NONE
-	unsigned int m_VBO = 0;
+	Mesh m_Mesh;
 };

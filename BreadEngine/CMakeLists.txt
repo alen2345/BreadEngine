@@ -5,7 +5,9 @@ add_executable(BreadEngine
 	Application.cpp
 	Application.h
 	Shader.cpp
-	Shader.h)
+	Shader.h
+	Mesh.cpp
+	Mesh.h)
 
 #Enabel C++20
 target_compile_features(BreadEngine PRIVATE cxx_std_20)

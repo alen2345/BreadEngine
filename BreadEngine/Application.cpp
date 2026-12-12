@@ -3,6 +3,7 @@
 #include <glad/glad.h>
 #include <SDL3/SDL.h>
 #include <cstdio>
+#include <vector>
 
 //LOOPS APPLICATION//
 bool Application::Init()
@@ -61,22 +62,23 @@ bool Application::Init()
 
 	std::printf("Shader loaded OK\n");
 
-	float vertices[] = {-0.5f, -0.5f, 0.0f, //Bottom Left
-						0.05f, -0.5f, 0.0f, //Bottom right
-						0.0f, 0.5f, 0.0f }; // Top
+	std::vector<float> vertices = 
+	{	-0.5f, -0.5f, 0.0f, //Bottom Left
+		0.5f, -0.5f, 0.0f, //Bottom right
+		0.5f, 0.5f, 0.0f, // Top Right
+		-0.5f, 0.5f, 0.0f // Top left
+	};
 
-	glGenVertexArrays(1, &m_VAO); //Create Vertex Array Object - gets an ID
-	glGenBuffers(1, &m_VBO); //Create Vertex Buffer Object - gets an ID
+	std::vector<unsigned int>indices =
+	{
+		0, 1, 2, //First Triangle
+		2, 3, 0 //Second Triangle
+	};
 
-	glBindVertexArray(m_VAO);
-
-	glBindBuffer(GL_ARRAY_BUFFER, m_VBO);
-	glBufferData(GL_ARRAY_BUFFER, sizeof(vertices), vertices, GL_STATIC_DRAW); // Copy bytes to the gpu
-
-	glVertexAttribPointer(0, 3, GL_FLOAT, GL_FALSE, 3 * sizeof(float), (void*)0);
-	glEnableVertexAttribArray(0); //fix switch attribue 0
-
-	glBindVertexArray(0);
+	if (!m_Mesh.Create(vertices, indices))
+	{
+		return false;
+	}
 
 	m_Running = true;
 	return true;
@@ -135,27 +137,15 @@ void Application::Render()
 
 	//Drawing??
 	m_Shader.Bind();
-	glBindVertexArray(m_VAO);
-	glDrawArrays(GL_TRIANGLES, 0, 3);
+	m_Mesh.Draw();
 
 	SDL_GL_SwapWindow(m_Window); //Finished Frame here
 }
 
 void Application::Shutdown()
 {
+	m_Mesh.Destroy();
 	m_Shader.Destroy();
-
-	if (m_VBO)
-	{
-		glDeleteBuffers(1, &m_VBO);
-		m_VBO = 0;
-	}
-
-	if (m_VAO)
-	{
-		glDeleteVertexArrays(1, &m_VAO);
-		m_VAO = 0;
-	}
 
 	if (m_GLContext)
 	{

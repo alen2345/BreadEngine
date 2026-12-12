@@ -1,0 +1,66 @@
+#include "Mesh.h"
+#include <glad/glad.h>
+
+bool Mesh::Create(const std::vector<float>& vertices,
+				const std::vector<unsigned int>& indices)
+{
+	Destroy();
+
+	if (vertices.empty() || indices.empty())
+	{
+		return false;
+	}
+
+	m_IndexCount = (int)indices.size();
+
+	glGenVertexArrays(1, &m_VAO);
+	glGenBuffers(1, &m_VBO);
+	glGenBuffers(1, &m_EBO);
+
+	glBindVertexArray(m_VAO);
+
+	glBindBuffer(GL_ARRAY_BUFFER, m_VBO);
+	glBufferData(GL_ARRAY_BUFFER, vertices.size() * sizeof(float), vertices.data(), GL_STATIC_DRAW); // SIZE in BYTES
+
+	glBindBuffer(GL_ELEMENT_ARRAY_BUFFER, m_EBO);
+	glBufferData(GL_ELEMENT_ARRAY_BUFFER, indices.size() * sizeof(unsigned int), indices.data(), GL_STATIC_DRAW); // VAO
+
+	glVertexAttribPointer(0, 3, GL_FLOAT, GL_FALSE, 3 * sizeof(float), (void*)0);
+	glEnableVertexAttribArray(0);
+
+	glBindVertexArray(0); //
+	return true;
+}
+
+void Mesh::Draw() const
+{
+	glBindVertexArray(m_VAO);
+	glDrawElements(GL_TRIANGLES, m_IndexCount, GL_UNSIGNED_INT, (void*)0);
+	glBindVertexArray(0);
+}
+
+void Mesh::Destroy()
+{
+	if (m_EBO)
+	{
+		glDeleteBuffers(1, &m_EBO);
+		m_EBO = 0;
+	}
+
+	if (m_VBO)
+	{
+		glDeleteBuffers(1, &m_VBO);
+		m_VBO = 0;
+	}
+
+	if (m_VAO)
+	{
+		glDeleteVertexArrays(1, &m_VAO);
+		m_VAO = 0;
+	}
+}
+
+Mesh::~Mesh()
+{
+	Destroy();
+}

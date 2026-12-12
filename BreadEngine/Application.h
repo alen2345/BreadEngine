@@ -1,10 +1,12 @@
 #pragma once  
 
 #include <SDL3/SDL_video.h>
+
 #include "Shader.h"
 #include "Mesh.h"
 #include "Transform.h"
 #include "Camera.h"
+#include "Input.h"
 
 class Application
 {
@@ -33,6 +35,9 @@ private:
 	Mesh m_Mesh;
 	Transform m_CubeTransform;
 	Camera m_Camera;
+	Input m_Input;
 
 	float m_Time = 0.0f;
+	
+	bool m_MouseCaptured = false;
 };

@@ -22,7 +22,7 @@ bool Application::Init()
 	SDL_GL_SetAttribute(SDL_GL_CONTEXT_PROFILE_MASK, SDL_GL_CONTEXT_PROFILE_CORE);
 	SDL_GL_SetAttribute(SDL_GL_DEPTH_SIZE, 24); // 24-bit depth buffer
 
-	m_Window = SDL_CreateWindow("BreadEngine", 1280, 720,
+	m_Window = SDL_CreateWindow("BreadEngine", 640, 360,
 		SDL_WINDOW_OPENGL | SDL_WINDOW_RESIZABLE); // Name, Resolution
 
 	if (!m_Window)
@@ -70,7 +70,7 @@ bool Application::Init()
 		return false;
 	}
 
-	std::printf("Shader loaded OK\n");
+	std::printf("Shader loaded\n");
 
 	std::vector<float> vertices = 
 	{	-0.5f, -0.5f, 0.5f, //front bottom left
@@ -98,7 +98,10 @@ bool Application::Init()
 		return false;
 	}
 
+	m_MouseCaptured = true;
 	m_Running = true;
+
+	SDL_SetWindowRelativeMouseMode(m_Window, true); // hide cursor. report raw movement.
 	return true;
 }
 
@@ -120,9 +123,13 @@ void Application::Run()
 
 void Application::ProcessEvents()
 {
+	m_Input.BeginFrame(); // reset values first per-frame
+
 	SDL_Event e;
 	while (SDL_PollEvent(&e))
 	{
+		m_Input.HandleEvent(e);
+
 		switch (e.type)
 		{
 		case SDL_EVENT_QUIT:
@@ -133,6 +140,12 @@ void Application::ProcessEvents()
 			if (e.key.key == SDLK_ESCAPE)
 			{
 				m_Running = false;
+			}
+
+			if (e.key.key == SDLK_TAB && !e.key.repeat)
+			{
+				m_MouseCaptured = !m_MouseCaptured;
+				SDL_SetWindowRelativeMouseMode(m_Window, m_MouseCaptured);
 			}
 			break;
 
@@ -153,6 +166,39 @@ void Application::Update(float dt)
 {
 	m_Time += dt;
 	m_CubeTransform.rotation = glm::angleAxis(m_Time, glm::normalize(glm::vec3(0.5f, 1.0f, 0.0f)));
+
+	if (!m_MouseCaptured)
+	{
+		return; //free cursor
+	}
+
+	// Mouse Look
+	const float sensitivity = 0.1f;
+	glm::vec2 d = m_Input.GetMouseDelta();
+	m_Camera.yaw += d.x * sensitivity; // left and right
+	m_Camera.pitch -= d.y * sensitivity; // up and down
+	m_Camera.pitch = glm::clamp(m_Camera.pitch, -90.0f, 90.0f);
+
+	float speed = 4.0f;
+	if (m_Input.IsKeyDown(SDL_SCANCODE_LSHIFT)) speed *= 3.0f;
+
+	glm::vec3 forward = m_Camera.GetForward();
+	glm::vec3 right = m_Camera.GetRight();
+	glm::vec3 up(0.0f, 1.0f, 0.0f);
+
+	glm::vec3 move(0.0f);
+	if (m_Input.IsKeyDown(SDL_SCANCODE_W)) move += forward;
+	if (m_Input.IsKeyDown(SDL_SCANCODE_S)) move -= forward; // backward
+	if (m_Input.IsKeyDown(SDL_SCANCODE_D)) move += right;
+	if (m_Input.IsKeyDown(SDL_SCANCODE_A)) move -= right; // left
+	if (m_Input.IsKeyDown(SDL_SCANCODE_E)) move += up;
+	if (m_Input.IsKeyDown(SDL_SCANCODE_Q)) move -= up; // down
+
+	if (glm::length(move) > 0.0f)
+	{
+		m_Camera.position += glm::normalize(move) * speed * dt;
+	}
+
 }
 
 void Application::Render()

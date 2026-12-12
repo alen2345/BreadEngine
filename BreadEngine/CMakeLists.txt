@@ -10,7 +10,9 @@ add_executable(BreadEngine
 	Mesh.h 
 	Transform.h
 	Camera.cpp
-	Camera.h)
+	Camera.h
+	Input.cpp
+	Input.h)
 
 #Enabel C++20
 target_compile_features(BreadEngine PRIVATE cxx_std_20)

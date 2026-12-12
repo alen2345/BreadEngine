@@ -20,6 +20,7 @@ bool Application::Init()
 	SDL_GL_SetAttribute(SDL_GL_CONTEXT_MAJOR_VERSION, 3);
 	SDL_GL_SetAttribute(SDL_GL_CONTEXT_MINOR_VERSION, 3);
 	SDL_GL_SetAttribute(SDL_GL_CONTEXT_PROFILE_MASK, SDL_GL_CONTEXT_PROFILE_CORE);
+	SDL_GL_SetAttribute(SDL_GL_DEPTH_SIZE, 24); // 24-bit depth buffer
 
 	m_Window = SDL_CreateWindow("BreadEngine", 1280, 720,
 		SDL_WINDOW_OPENGL | SDL_WINDOW_RESIZABLE); // Name, Resolution
@@ -53,7 +54,12 @@ bool Application::Init()
 	SDL_GetWindowSizeInPixels(m_Window, &w, &h); //Windows Resolution Size-
 	glViewport(0, 0, w, h);
 
-	if (h > 0) m_Aspect = (float)w / (float)h;
+	if (h > 0) m_Camera.aspect = (float)w / (float)h;
+
+	glEnable(GL_DEPTH_TEST);
+
+	m_Camera.position = glm::vec3(0.0f, 1.0f, 4.0f);
+	m_Camera.pitch = -15.0f;
 
 	const char* basePath = SDL_GetBasePath();
 	std::string base = basePath ? basePath : "";
@@ -67,16 +73,24 @@ bool Application::Init()
 	std::printf("Shader loaded OK\n");
 
 	std::vector<float> vertices = 
-	{	-0.5f, -0.5f, 0.0f, //Bottom Left
-		0.5f, -0.5f, 0.0f, //Bottom right
-		0.5f, 0.5f, 0.0f, // Top Right
-		-0.5f, 0.5f, 0.0f // Top left
+	{	-0.5f, -0.5f, 0.5f, //front bottom left
+		0.5f, -0.5f, 0.5f, //front bottom right
+		0.5f, 0.5f, 0.5f, // front top right
+		-0.5f, 0.5f, 0.5f, //front top left
+		-0.5f, -0.5, -0.5f, //back bottom left
+		0.5f, -0.5f, -0.5f, //back bottom right
+		0.5f, 0.5f, -0.5f, //back top right
+		-0.5f, 0.5f, -0.5f //back top left
 	};
 
 	std::vector<unsigned int>indices =
 	{
-		0, 1, 2, //First Triangle
-		2, 3, 0 //Second Triangle
+		0, 1, 2,  2, 3, 0, //front (+z)
+		5, 4, 7,  7, 6, 5, //back (-z)
+		1, 5, 6,  6, 2, 1, //right (+x)
+		4, 0, 3,  3, 7, 4, //left (-x)
+		3, 2, 6,  6, 7, 3, //top (+y)
+		4, 5, 1,  1, 0, 4 // bottom (-y)
 	};
 
 	if (!m_Mesh.Create(vertices, indices))
@@ -127,7 +141,7 @@ void Application::ProcessEvents()
 
 			if (e.window.data2 > 0)
 			{
-				m_Aspect = (float)e.window.data1 / (float)e.window.data2;
+				m_Camera.aspect = (float)e.window.data1 / (float)e.window.data2;
 			}
 
 			break;
@@ -138,25 +152,19 @@ void Application::ProcessEvents()
 void Application::Update(float dt)
 {
 	m_Time += dt;
-	m_QuadTransform.rotation = glm::angleAxis(m_Time, glm::vec3(0.0f, 1.0f, 0.0f));
+	m_CubeTransform.rotation = glm::angleAxis(m_Time, glm::normalize(glm::vec3(0.5f, 1.0f, 0.0f)));
 }
 
 void Application::Render()
 {
 	glClearColor(0.08f, 0.08f, 0.12f, 1.0f); //App Background Color
-	glClear(GL_COLOR_BUFFER_BIT);
-
-	//Temporary Camera
-	glm::mat4 view = glm::lookAt(glm::vec3(0.0f, 0.0f, 3.0f),
-								 glm::vec3(0.0f, 0.0f, 0.0f),
-								 glm::vec3(0.0f, 1.0f, 0.0f));
-	glm::mat4 proj = glm::perspective(glm::radians(60.0f), m_Aspect, 0.1f, 100.0f);
+	glClear(GL_COLOR_BUFFER_BIT | GL_DEPTH_BUFFER_BIT);
 
 	//Drawing
 	m_Shader.Bind();
-	m_Shader.SetMat4("uModel", m_QuadTransform.GetMatrix());
-	m_Shader.SetMat4("uView", view);
-	m_Shader.SetMat4("uProjection", proj);
+	m_Shader.SetMat4("uModel", m_CubeTransform.GetMatrix());
+	m_Shader.SetMat4("uView", m_Camera.GetViewMatrix());
+	m_Shader.SetMat4("uProjection", m_Camera.GetProjectionMatrix());
 	m_Mesh.Draw();
 
 

@@ -4,6 +4,7 @@
 #include "Shader.h"
 #include "Mesh.h"
 #include "Transform.h"
+#include "Camera.h"
 
 class Application
 {
@@ -30,8 +31,8 @@ private:
 
 	Shader m_Shader;
 	Mesh m_Mesh;
-	Transform m_QuadTransform;
+	Transform m_CubeTransform;
+	Camera m_Camera;
 
-	float m_Aspect = 16.0f / 9.0f; // -> width / height <-
 	float m_Time = 0.0f;
 };

@@ -6,6 +6,10 @@
     "glm",
     "glad",
     "stb",
-    "spdlog"
+    "spdlog",
+    {
+      "name": "imgui",
+      "features": [ "sdl3-binding", "opengl3-binding" ]
+    } 
   ]
 }

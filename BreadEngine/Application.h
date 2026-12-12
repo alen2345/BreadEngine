@@ -27,6 +27,7 @@ private:
 	void Update(float dt);
 	void Render();
 	void Shutdown();
+	void SetMouseCaptured(bool captured);
 
 	SDL_Window* m_Window = nullptr;
 	SDL_GLContext m_GLContext = nullptr;
@@ -40,6 +41,10 @@ private:
 	Input m_Input;
 
 	float m_Time = 0.0f;
+	float m_MoveSpeed = 4.0f;
+	float m_Sensitivity = 0.1f;
 	
 	bool m_MouseCaptured = false;
+	bool m_ShowDebug = true;
+	bool m_SpinCube = true;
 };

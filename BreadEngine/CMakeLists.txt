@@ -34,6 +34,7 @@ target_link_libraries(BreadEngine PRIVATE
 	glm::glm
 	glad::glad
 	spdlog::spdlog
+	imgui::imgui
 )
 
 #MSVC COMPILER FLAGS

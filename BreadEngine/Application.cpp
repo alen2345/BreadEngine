@@ -7,6 +7,9 @@
 #include <vector>
 #include <glm/glm.hpp>
 #include <glm/gtc/matrix_transform.hpp>
+#include <imgui.h>
+#include <imgui_impl_sdl3.h>
+#include <imgui_impl_opengl3.h>
 
 //LOOPS APPLICATION//
 bool Application::Init()
@@ -59,6 +62,12 @@ bool Application::Init()
 
 	glEnable(GL_DEPTH_TEST);
 
+	IMGUI_CHECKVERSION();
+	ImGui::CreateContext();
+	ImGui::StyleColorsDark();
+	ImGui_ImplSDL3_InitForOpenGL(m_Window, m_GLContext);
+	ImGui_ImplOpenGL3_Init("#version 330 core");
+
 	m_Camera.position = glm::vec3(0.0f, 1.0f, 4.0f);
 	m_Camera.pitch = -15.0f;
 
@@ -102,10 +111,10 @@ bool Application::Init()
 		return false;
 	}
 
-	m_MouseCaptured = true;
-	m_Running = true;
 
-	SDL_SetWindowRelativeMouseMode(m_Window, true); // hide cursor. report raw movement.
+	m_Running = true;
+	SetMouseCaptured(true);
+	//SDL_SetWindowRelativeMouseMode(m_Window, true); // hide cursor. report raw movement.
 	return true;
 }
 
@@ -132,6 +141,7 @@ void Application::ProcessEvents()
 	SDL_Event e;
 	while (SDL_PollEvent(&e))
 	{
+		ImGui_ImplSDL3_ProcessEvent(&e);
 		m_Input.HandleEvent(e);
 
 		switch (e.type)
@@ -144,6 +154,12 @@ void Application::ProcessEvents()
 			if (e.key.key == SDLK_ESCAPE)
 			{
 				m_Running = false;
+			}
+
+			if (e.key.key == SDLK_F1 && !e.key.repeat)
+			{
+				m_ShowDebug = !m_ShowDebug;
+				SetMouseCaptured(!m_MouseCaptured);
 			}
 
 			if (e.key.key == SDLK_TAB && !e.key.repeat)
@@ -168,7 +184,12 @@ void Application::ProcessEvents()
 
 void Application::Update(float dt)
 {
-	m_Time += dt;
+
+	if (m_SpinCube)
+	{
+		m_Time += dt;
+	}
+
 	m_CubeTransform.rotation = glm::angleAxis(m_Time, glm::normalize(glm::vec3(0.5f, 1.0f, 0.0f)));
 
 	if (!m_MouseCaptured)
@@ -179,11 +200,11 @@ void Application::Update(float dt)
 	// Mouse Look
 	const float sensitivity = 0.1f;
 	glm::vec2 d = m_Input.GetMouseDelta();
-	m_Camera.yaw += d.x * sensitivity; // left and right
-	m_Camera.pitch -= d.y * sensitivity; // up and down
+	m_Camera.yaw += d.x * m_Sensitivity; // left and right
+	m_Camera.pitch -= d.y * m_Sensitivity; // up and down
 	m_Camera.pitch = glm::clamp(m_Camera.pitch, -89.0f, 89.0f);
 
-	float speed = 4.0f;
+	float speed = m_MoveSpeed;
 	if (m_Input.IsKeyDown(SDL_SCANCODE_LSHIFT)) speed *= 3.0f;
 
 	glm::vec3 forward = m_Camera.GetForward();
@@ -220,8 +241,59 @@ void Application::Render()
 	m_Shader.SetMat4("uProjection", m_Camera.GetProjectionMatrix());
 	m_Mesh.Draw();
 
+	ImGuiIO& io = ImGui::GetIO();
+	if (m_MouseCaptured)
+	{
+		io.ConfigFlags |= ImGuiConfigFlags_NoMouse;
+	}
+	else
+	{
+		io.ConfigFlags &= ~ImGuiConfigFlags_NoMouse;
+	}
+
+	ImGui_ImplOpenGL3_NewFrame();
+	ImGui_ImplSDL3_NewFrame();
+	ImGui::NewFrame();
+
+	if (m_ShowDebug)
+	{
+		ImGui::Begin("Debug");
+
+		ImGui::Text("FPS: %.0f (%.2f ms)", io.Framerate, 1000.0f / io.Framerate);
+		ImGui::Separator();
+
+		ImGui::Text("Camera");
+		ImGui::Text("Position: %.2f, %.2f, %.2f",
+			m_Camera.position.x, m_Camera.position.y, m_Camera.position.z);
+		ImGui::Text("Yaw %.1f, Pitch %.1f", m_Camera.yaw, m_Camera.pitch);
+		ImGui::SliderFloat("FOV", &m_Camera.fov, 30.0f, 120.0f);
+		ImGui::SliderFloat("Move speed", &m_MoveSpeed, 1.0f, 40.0f);
+		ImGui::SliderFloat("Mouse Sensitivity", &m_Sensitivity, 0.01f, 0.5f);
+		ImGui::Separator();
+
+		ImGui::Checkbox("Spin cube", &m_SpinCube);
+		ImGui::TextDisabled("Tab: release cursor    F1: hide panel");
+
+		ImGui::End();
+	}
+
+	ImGui::Render();
+	ImGui_ImplOpenGL3_RenderDrawData(ImGui::GetDrawData());
 
 	SDL_GL_SwapWindow(m_Window); //Finished Frame here
+}
+
+void Application::SetMouseCaptured(bool captured)
+{
+	m_MouseCaptured = captured;
+	SDL_SetWindowRelativeMouseMode(m_Window, captured); // lock or free mouse cursor
+
+	if (!captured)
+	{
+		int w = 0, h = 0;
+		SDL_GetWindowSize(m_Window, &w, &h);
+		SDL_WarpMouseInWindow(m_Window, w / 2.0f, h / 2.0f);
+	}
 }
 
 void Application::Shutdown()
@@ -229,6 +301,10 @@ void Application::Shutdown()
 	m_Mesh.Destroy();
 	m_Texture.Destroy();
 	m_Shader.Destroy();
+
+	ImGui_ImplOpenGL3_Shutdown();
+	ImGui_ImplSDL3_Shutdown();
+	ImGui::DestroyContext();
 
 	if (m_GLContext)
 	{

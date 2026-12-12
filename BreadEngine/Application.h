@@ -3,6 +3,7 @@
 #include <SDL3/SDL_video.h>
 #include "Shader.h"
 #include "Mesh.h"
+#include "Transform.h"
 
 class Application
 {
@@ -29,4 +30,8 @@ private:
 
 	Shader m_Shader;
 	Mesh m_Mesh;
+	Transform m_QuadTransform;
+
+	float m_Aspect = 16.0f / 9.0f; // -> width / height <-
+	float m_Time = 0.0f;
 };

@@ -4,6 +4,8 @@
 #include <SDL3/SDL.h>
 #include <cstdio>
 #include <vector>
+#include <glm/glm.hpp>
+#include <glm/gtc/matrix_transform.hpp>
 
 //LOOPS APPLICATION//
 bool Application::Init()
@@ -50,6 +52,8 @@ bool Application::Init()
 	int w = 0, h = 0;
 	SDL_GetWindowSizeInPixels(m_Window, &w, &h); //Windows Resolution Size-
 	glViewport(0, 0, w, h);
+
+	if (h > 0) m_Aspect = (float)w / (float)h;
 
 	const char* basePath = SDL_GetBasePath();
 	std::string base = basePath ? basePath : "";
@@ -120,6 +124,12 @@ void Application::ProcessEvents()
 
 		case SDL_EVENT_WINDOW_PIXEL_SIZE_CHANGED:
 			glViewport(0, 0, e.window.data1, e.window.data2);
+
+			if (e.window.data2 > 0)
+			{
+				m_Aspect = (float)e.window.data1 / (float)e.window.data2;
+			}
+
 			break;
 		}
 	}
@@ -127,7 +137,8 @@ void Application::ProcessEvents()
 
 void Application::Update(float dt)
 {
-	(void)dt;
+	m_Time += dt;
+	m_QuadTransform.rotation = glm::angleAxis(m_Time, glm::vec3(0.0f, 1.0f, 0.0f));
 }
 
 void Application::Render()
@@ -135,9 +146,19 @@ void Application::Render()
 	glClearColor(0.08f, 0.08f, 0.12f, 1.0f); //App Background Color
 	glClear(GL_COLOR_BUFFER_BIT);
 
-	//Drawing??
+	//Temporary Camera
+	glm::mat4 view = glm::lookAt(glm::vec3(0.0f, 0.0f, 3.0f),
+								 glm::vec3(0.0f, 0.0f, 0.0f),
+								 glm::vec3(0.0f, 1.0f, 0.0f));
+	glm::mat4 proj = glm::perspective(glm::radians(60.0f), m_Aspect, 0.1f, 100.0f);
+
+	//Drawing
 	m_Shader.Bind();
+	m_Shader.SetMat4("uModel", m_QuadTransform.GetMatrix());
+	m_Shader.SetMat4("uView", view);
+	m_Shader.SetMat4("uProjection", proj);
 	m_Mesh.Draw();
+
 
 	SDL_GL_SwapWindow(m_Window); //Finished Frame here
 }

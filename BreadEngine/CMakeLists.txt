@@ -7,7 +7,8 @@ add_executable(BreadEngine
 	Shader.cpp
 	Shader.h
 	Mesh.cpp
-	Mesh.h)
+	Mesh.h 
+	Transform.h)
 
 #Enabel C++20
 target_compile_features(BreadEngine PRIVATE cxx_std_20)

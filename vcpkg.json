@@ -4,6 +4,7 @@
   "dependencies": [
     "sdl3",
     "glm",
-    "glad"
+    "glad",
+    "stb"
   ]
 }

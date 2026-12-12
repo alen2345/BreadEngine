@@ -7,6 +7,7 @@
 #include "Transform.h"
 #include "Camera.h"
 #include "Input.h"
+#include "Texture.h"
 
 class Application
 {
@@ -33,6 +34,7 @@ private:
 
 	Shader m_Shader;
 	Mesh m_Mesh;
+	Texture m_Texture;
 	Transform m_CubeTransform;
 	Camera m_Camera;
 	Input m_Input;

@@ -22,7 +22,7 @@ bool Application::Init()
 	SDL_GL_SetAttribute(SDL_GL_CONTEXT_PROFILE_MASK, SDL_GL_CONTEXT_PROFILE_CORE);
 	SDL_GL_SetAttribute(SDL_GL_DEPTH_SIZE, 24); // 24-bit depth buffer
 
-	m_Window = SDL_CreateWindow("BreadEngine", 640, 360,
+	m_Window = SDL_CreateWindow("BreadEngine", 1280, 720,
 		SDL_WINDOW_OPENGL | SDL_WINDOW_RESIZABLE); // Name, Resolution
 
 	if (!m_Window)
@@ -72,26 +72,27 @@ bool Application::Init()
 
 	std::printf("Shader loaded\n");
 
-	std::vector<float> vertices = 
-	{	-0.5f, -0.5f, 0.5f, //front bottom left
-		0.5f, -0.5f, 0.5f, //front bottom right
-		0.5f, 0.5f, 0.5f, // front top right
-		-0.5f, 0.5f, 0.5f, //front top left
-		-0.5f, -0.5, -0.5f, //back bottom left
-		0.5f, -0.5f, -0.5f, //back bottom right
-		0.5f, 0.5f, -0.5f, //back top right
-		-0.5f, 0.5f, -0.5f //back top left
+	if (!m_Texture.LoadFromFile(base + "textures/test.png"))
+	{
+		std::printf("No test.png found, using checkerboard\n");
+		m_Texture.CreateChecker();
+	}
+
+	std::vector<float> vertices =
+	{   -0.5f, -0.5f, 0.5f, 0, 0,  0.5f, -0.5f, 0.5f, 1, 0,  0.5f, 0.5f, 0.5f, 1, 1,  -0.5f, 0.5f, 0.5f, 0, 1, //front
+		0.5f, -0.5f, -0.5f, 0, 0,  -0.5f, -0.5f, -0.5f, 1, 0,  -0.5f, 0.5f, -0.5f, 1, 1,  0.5f, 0.5f, -0.5f, 0, 1, //back
+		0.5f, -0.5f, 0.5f, 0, 0,  0.5f, -0.5f, -0.5f, 1, 0,  0.5f, 0.5f, -0.5f, 1, 1,  0.5f, 0.5f, 0.5f, 0, 1, //right
+		-0.5f, -0.5f, -0.5f, 0, 0,  -0.5f, -0.5f, 0.5f, 1, 0,  -0.5f, 0.5f, 0.5f, 1, 1,  -0.5f, 0.5, -0.5f, 0, 1,//left
+		-0.5f, 0.5, 0.5f, 0, 0,  0.5f, 0.5f, 0.5f, 1, 0,  0.5f, 0.5f, -0.5f, 1, 1,  -0.5f, 0.5f, -0.5f, 0, 1,//top
+		-0.5f, -0.5f, -0.5f, 0, 0,  0.5f, -0.5f, -0.5f, 1, 0,  0.5f, -0.5f, 0.5f, 1, 1,  -0.5f, -0.5f, 0.5f, 0, 1//bottom
 	};
 
-	std::vector<unsigned int>indices =
+	std::vector<unsigned int>indices; 
+	for (unsigned int face = 0; face < 6; ++face)
 	{
-		0, 1, 2,  2, 3, 0, //front (+z)
-		5, 4, 7,  7, 6, 5, //back (-z)
-		1, 5, 6,  6, 2, 1, //right (+x)
-		4, 0, 3,  3, 7, 4, //left (-x)
-		3, 2, 6,  6, 7, 3, //top (+y)
-		4, 5, 1,  1, 0, 4 // bottom (-y)
-	};
+		unsigned int b = face * 4; // index of the first vertex face
+		indices.insert(indices.end(), { b, b + 1, b + 2,  b + 2, b + 3, b });
+	}
 
 	if (!m_Mesh.Create(vertices, indices))
 	{
@@ -208,6 +209,8 @@ void Application::Render()
 
 	//Drawing
 	m_Shader.Bind();
+	m_Texture.Bind();
+	m_Shader.SetInt("uTexture", 0);
 	m_Shader.SetMat4("uModel", m_CubeTransform.GetMatrix());
 	m_Shader.SetMat4("uView", m_Camera.GetViewMatrix());
 	m_Shader.SetMat4("uProjection", m_Camera.GetProjectionMatrix());
@@ -220,6 +223,7 @@ void Application::Render()
 void Application::Shutdown()
 {
 	m_Mesh.Destroy();
+	m_Texture.Destroy();
 	m_Shader.Destroy();
 
 	if (m_GLContext)

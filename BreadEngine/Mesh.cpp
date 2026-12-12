@@ -4,6 +4,8 @@
 bool Mesh::Create(const std::vector<float>& vertices,
 				const std::vector<unsigned int>& indices)
 {
+	const int stride = 5 * sizeof(float);
+
 	Destroy();
 
 	if (vertices.empty() || indices.empty())
@@ -25,8 +27,13 @@ bool Mesh::Create(const std::vector<float>& vertices,
 	glBindBuffer(GL_ELEMENT_ARRAY_BUFFER, m_EBO);
 	glBufferData(GL_ELEMENT_ARRAY_BUFFER, indices.size() * sizeof(unsigned int), indices.data(), GL_STATIC_DRAW); // VAO
 
-	glVertexAttribPointer(0, 3, GL_FLOAT, GL_FALSE, 3 * sizeof(float), (void*)0);
+	//Attribute 0 : Position
+	glVertexAttribPointer(0, 3, GL_FLOAT, GL_FALSE, stride, (void*)0);
 	glEnableVertexAttribArray(0);
+
+	//Attribute 1 : UVs
+	glVertexAttribPointer(1, 2, GL_FLOAT, GL_FALSE, stride, (void*)(3 * sizeof(float)));
+	glEnableVertexAttribArray(1);
 
 	glBindVertexArray(0); //
 	return true;

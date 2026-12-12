@@ -12,7 +12,10 @@ add_executable(BreadEngine
 	Camera.cpp
 	Camera.h
 	Input.cpp
-	Input.h)
+	Input.h
+	Texture.cpp
+	Texture.h
+)
 
 #Enabel C++20
 target_compile_features(BreadEngine PRIVATE cxx_std_20)
@@ -20,6 +23,7 @@ target_compile_features(BreadEngine PRIVATE cxx_std_20)
 #Include Directories
 target_include_directories(BreadEngine PRIVATE
 	${CMAKE_CURRENT_SOURCE_DIR}
+	${STB_INCLUDE_DIRS}
 )
 
 #Libraries
@@ -39,7 +43,16 @@ add_custom_target(CopyShaders ALL
 	COMMAND ${CMAKE_COMMAND} -E copy_directory
 		${CMAKE_CURRENT_SOURCE_DIR}/shaders
 		$<TARGET_FILE_DIR:BreadEngine>/shaders
+		
 	COMMENT "Copying shaders"
 )
+
+if(EXISTS ${CMAKE_CURRENT_SOURCE_DIR}/textures)
+	add_custom_command(TARGET CopyShaders POST_BUILD
+		COMMAND ${CMAKE_COMMAND} -E copy_directory
+			${CMAKE_CURRENT_SOURCE_DIR}/textures
+			$<TARGET_FILE_DIR:BreadEngine>/textures
+	)
+endif()
 
 add_dependencies(BreadEngine CopyShaders)

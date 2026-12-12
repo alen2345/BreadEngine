@@ -1,8 +1,10 @@
 #version 330 core
-in vec3 vPos;
+in vec2 vUV;
 out vec4 FragColor;
+
+uniform sampler2D uTexture;
 
 void main()
 {
-	FragColor = vec4(vPos + 0.5, 1.0);
+	FragColor = texture(uTexture, vUV);
 }

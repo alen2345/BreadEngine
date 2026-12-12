@@ -5,6 +5,7 @@
     "sdl3",
     "glm",
     "glad",
-    "stb"
+    "stb",
+    "spdlog"
   ]
 }

@@ -1,4 +1,5 @@
 #include "Application.h"
+#include "Log.h"
 
 #include <glad/glad.h>
 #include <SDL3/SDL.h>
@@ -12,7 +13,7 @@ bool Application::Init()
 {
 	if (!SDL_Init(SDL_INIT_VIDEO))
 	{
-		std::printf("SDL_Init failed: %s\n", SDL_GetError());
+		LOG_ERROR("SDL_Init failed: {}", SDL_GetError());
 		return false;
 	}
 
@@ -27,7 +28,7 @@ bool Application::Init()
 
 	if (!m_Window)
 	{
-		std::printf("SDL_CreateWindow failed: %s\n", SDL_GetError());
+		LOG_ERROR("SDL_CreateWindow failed: {}", SDL_GetError());
 		return false;
 	}
 
@@ -35,20 +36,20 @@ bool Application::Init()
 	m_GLContext = SDL_GL_CreateContext(m_Window);
 	if (!m_GLContext)
 	{
-		std::printf("SDL_GL_CreateContext failed: %s\n", SDL_GetError());
+		LOG_ERROR("SDL_GL_CreateContext failed: {}", SDL_GetError());
 		return false;
 	}
 
 	//Testing if GLAD failed to look OpenGL functions through SDL-
 	if (!gladLoadGLLoader((GLADloadproc)SDL_GL_GetProcAddress))
 	{
-		std::printf("Failed to load OpenGL functions\n");
+		LOG_ERROR("Failed to load OpenGL functions");
 		return false;
 	}
 
 	SDL_GL_SetSwapInterval(1); // Vsync ON-
 
-	std::printf("OpenGL %s on %s\n", glGetString(GL_VERSION), glGetString(GL_RENDERER));
+	LOG_INFO("OpenGL {} on {}", reinterpret_cast<const char*>(glGetString(GL_VERSION)), reinterpret_cast<const char*>(glGetString(GL_RENDERER)));
 
 	int w = 0, h = 0;
 	SDL_GetWindowSizeInPixels(m_Window, &w, &h); //Windows Resolution Size-
@@ -67,14 +68,15 @@ bool Application::Init()
 	if (!m_Shader.LoadFromFiles(base + "shaders/basic.vert",
 								  base + "shaders/basic.frag"))
 	{
+		LOG_ERROR("Failed to load shaders");
 		return false;
 	}
 
-	std::printf("Shader loaded\n");
+	LOG_INFO("Shader loaded");
 
 	if (!m_Texture.LoadFromFile(base + "textures/test.png"))
 	{
-		std::printf("No test.png found, using checkerboard texture\n");
+		LOG_WARN("No test.png found, using checkerboard texture");
 		m_Texture.CreateChecker();
 	}
 
@@ -96,6 +98,7 @@ bool Application::Init()
 
 	if (!m_Mesh.Create(vertices, indices))
 	{
+		LOG_ERROR("Failed to create cube mesh");
 		return false;
 	}
 

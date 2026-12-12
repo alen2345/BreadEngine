@@ -12,6 +12,7 @@ set(CMAKE_CXX_EXTENSIONS OFF)
 find_package(SDL3 CONFIG REQUIRED)
 find_package(glm CONFIG REQUIRED)
 find_package(glad CONFIG REQUIRED)
+find_package(spdlog CONFIG REQUIRED)
 
 #PATH
 find_path(STB_INCLUDE_DIRS "stb_image.h")

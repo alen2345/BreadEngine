@@ -15,6 +15,8 @@ add_executable(BreadEngine
 	Input.h
 	Texture.cpp
 	Texture.h
+	Log.cpp
+	Log.h
 )
 
 #Enable C++20
@@ -31,6 +33,7 @@ target_link_libraries(BreadEngine PRIVATE
 	SDL3::SDL3
 	glm::glm
 	glad::glad
+	spdlog::spdlog
 )
 
 #MSVC COMPILER FLAGS

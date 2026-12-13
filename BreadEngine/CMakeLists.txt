@@ -17,6 +17,8 @@ add_executable(BreadEngine
 	Texture.h
 	Log.cpp
 	Log.h
+	Profiler.cpp
+	Profiler.h
 )
 
 #Enable C++20

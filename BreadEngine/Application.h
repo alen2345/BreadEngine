@@ -12,6 +12,8 @@
 class Application
 {
 public:
+	void SetTargetFPS(float fps);
+	int GetTargetFPS() const { return m_TargetFPS;  }
 
 	Application() = default;
 	~Application();
@@ -28,6 +30,7 @@ private:
 	void Render();
 	void Shutdown();
 	void SetMouseCaptured(bool captured);
+	void ApplyVSync();
 
 	SDL_Window* m_Window = nullptr;
 	SDL_GLContext m_GLContext = nullptr;
@@ -43,8 +46,10 @@ private:
 	float m_Time = 0.0f;
 	float m_MoveSpeed = 4.0f;
 	float m_Sensitivity = 0.1f;
+	float m_TargetFPS = 0; //0 = No Cap
 	
 	bool m_MouseCaptured = false;
 	bool m_ShowDebug = true;
 	bool m_SpinCube = true;
+	bool m_VSync = true;
 };

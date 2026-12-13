@@ -1,4 +1,6 @@
 #include "Mesh.h"
+#include "Profiler.h"
+
 #include <glad/glad.h>
 
 bool Mesh::Create(const std::vector<float>& vertices,
@@ -44,6 +46,8 @@ void Mesh::Draw() const
 	glBindVertexArray(m_VAO);
 	glDrawElements(GL_TRIANGLES, m_IndexCount, GL_UNSIGNED_INT, (void*)0);
 	glBindVertexArray(0);
+
+	Profiler::Get().AddDrawCall(m_IndexCount / 3);
 }
 
 void Mesh::Destroy()

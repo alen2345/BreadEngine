@@ -1,9 +1,10 @@
 #include "Application.h"
 #include "Log.h"
+#include "Profiler.h"
 
 #include <glad/glad.h>
 #include <SDL3/SDL.h>
-#include <cstdio>
+#include <string>
 #include <vector>
 #include <glm/glm.hpp>
 #include <glm/gtc/matrix_transform.hpp>
@@ -50,7 +51,7 @@ bool Application::Init()
 		return false;
 	}
 
-	SDL_GL_SetSwapInterval(1); // Vsync ON-
+	ApplyVSync(); // Vsync ON-
 
 	LOG_INFO("OpenGL {} on {}", reinterpret_cast<const char*>(glGetString(GL_VERSION)), reinterpret_cast<const char*>(glGetString(GL_RENDERER)));
 
@@ -61,6 +62,8 @@ bool Application::Init()
 	if (h > 0) m_Camera.aspect = (float)w / (float)h;
 
 	glEnable(GL_DEPTH_TEST);
+
+	Profiler::Get().InitGpu();
 
 	IMGUI_CHECKVERSION();
 	ImGui::CreateContext();
@@ -128,9 +131,26 @@ void Application::Run()
 		float dt = float(now - last) / float(SDL_GetPerformanceFrequency());
 		last = now;
 
-		ProcessEvents();
-		Update(dt);
+		Profiler::Get().BeginFrame(dt);
+
+		{ ScopedTimer t(Profiler::Section::Events); ProcessEvents(); }
+		{ ScopedTimer t(Profiler::Section::Update); Update(dt); }
+
+		//ProcessEvents();
+		//Update(dt);
 		Render();
+
+		//FrameLimiter
+		if (m_TargetFPS > 0)
+		{
+			const Uint64 targetNs = 1000000000ull / (Uint64)m_TargetFPS;
+			const Uint64 elapsedNs = (SDL_GetPerformanceCounter() - now) * 1000000000ull / SDL_GetPerformanceFrequency();
+
+			if (elapsedNs < targetNs)
+			{
+				SDL_DelayPrecise(targetNs - elapsedNs);
+			}
+		}
 	}
 }
 
@@ -156,16 +176,17 @@ void Application::ProcessEvents()
 				m_Running = false;
 			}
 
+			//Panel key
 			if (e.key.key == SDLK_F1 && !e.key.repeat)
 			{
 				m_ShowDebug = !m_ShowDebug;
-				SetMouseCaptured(!m_MouseCaptured);
+				SetMouseCaptured(!m_ShowDebug);	
 			}
 
+			//Mouse cursor switch
 			if (e.key.key == SDLK_TAB && !e.key.repeat)
 			{
-				m_MouseCaptured = !m_MouseCaptured;
-				SDL_SetWindowRelativeMouseMode(m_Window, m_MouseCaptured);
+				SetMouseCaptured(!m_MouseCaptured);
 			}
 			break;
 
@@ -198,7 +219,6 @@ void Application::Update(float dt)
 	}
 
 	// Mouse Look
-	const float sensitivity = 0.1f;
 	glm::vec2 d = m_Input.GetMouseDelta();
 	m_Camera.yaw += d.x * m_Sensitivity; // left and right
 	m_Camera.pitch -= d.y * m_Sensitivity; // up and down
@@ -233,13 +253,19 @@ void Application::Render()
 	glClear(GL_COLOR_BUFFER_BIT | GL_DEPTH_BUFFER_BIT);
 
 	//Drawing
-	m_Shader.Bind();
-	m_Texture.Bind();
-	m_Shader.SetInt("uTexture", 0);
-	m_Shader.SetMat4("uModel", m_CubeTransform.GetMatrix());
-	m_Shader.SetMat4("uView", m_Camera.GetViewMatrix());
-	m_Shader.SetMat4("uProjection", m_Camera.GetProjectionMatrix());
-	m_Mesh.Draw();
+	//Scene
+	Profiler::Get().BeginGpu();
+	{
+		ScopedTimer t(Profiler::Section::SceneCpu);
+		m_Shader.Bind();
+		m_Texture.Bind();
+		m_Shader.SetInt("uTexture", 0);
+		m_Shader.SetMat4("uModel", m_CubeTransform.GetMatrix());
+		m_Shader.SetMat4("uView", m_Camera.GetViewMatrix());
+		m_Shader.SetMat4("uProjection", m_Camera.GetProjectionMatrix());
+		m_Mesh.Draw();
+	}
+	Profiler::Get().EndGpu();
 
 	ImGuiIO& io = ImGui::GetIO();
 	if (m_MouseCaptured)
@@ -272,8 +298,74 @@ void Application::Render()
 		ImGui::Separator();
 
 		ImGui::Checkbox("Spin cube", &m_SpinCube);
-		ImGui::TextDisabled("Tab: release cursor    F1: hide panel");
 
+		//Vsync Toggle
+		if (ImGui::Checkbox("Vsync", &m_VSync))
+		{
+			ApplyVSync();
+
+			if (m_VSync)
+			{
+				SetTargetFPS(60.0f);
+			}
+		}
+
+		//Framerate config
+		float fps = m_TargetFPS;
+
+		ImGui::BeginDisabled(m_VSync);
+
+		if (ImGui::SliderFloat("FPS cap (0 = no cap)", &fps, 0.0f, 120.0f))
+		{
+			SetTargetFPS(fps);
+		}
+
+		ImGui::EndDisabled();
+
+		ImGui::TextDisabled("Framerate Toggler");
+		if (ImGui::Button("30 FPS"))
+		{
+			ImGui::SameLine();
+			ApplyVSync();
+			m_VSync = false;
+			SetTargetFPS(30.0f);
+		}
+		if (ImGui::Button("60 FPS"))
+		{
+			ImGui::SameLine();
+			ApplyVSync();
+			m_VSync = false;
+			SetTargetFPS(60.0f);
+		}
+		if (ImGui::Button("60 Consistency Vsync screen tearing (Experimental)"))
+		{
+			ImGui::SameLine();
+			ApplyVSync();
+			m_VSync = false;
+			SetTargetFPS(59.94f);
+		}
+		if (ImGui::Button("120 FPS"))
+		{
+			ImGui::SameLine();
+			m_VSync = false;
+			ApplyVSync();
+			SetTargetFPS(120.0f);
+		}
+		if (ImGui::Button("No Cap"))
+		{
+			m_VSync = false;
+			ApplyVSync();
+			SetTargetFPS(0);
+		}
+		//____________________________
+
+		ImGui::Separator();
+		if (ImGui::CollapsingHeader("Profiler", ImGuiTreeNodeFlags_DefaultOpen))
+		{
+			Profiler::Get().DrawUI();
+		}
+
+		ImGui::TextDisabled("Tab: release cursor    F1: hide panel");
 		ImGui::End();
 	}
 
@@ -296,6 +388,30 @@ void Application::SetMouseCaptured(bool captured)
 	}
 }
 
+void Application::SetTargetFPS(float fps)
+{
+	m_TargetFPS = (fps < 0) ? 0 : fps;
+	LOG_INFO("Target FPS: {}", m_TargetFPS == 0 ? "Unlimited" : std::to_string(m_TargetFPS));
+}
+
+void Application::ApplyVSync()
+{
+	if (!m_VSync)
+	{
+		SDL_GL_SetSwapInterval(0);
+		return;
+	}
+
+	if (SDL_GL_SetSwapInterval(-1))
+	{
+		LOG_INFO("VSync: adaptive");
+	}
+	else
+	{
+		LOG_INFO("VSync: on (adaptive not supported)");
+	}
+}
+
 void Application::Shutdown()
 {
 	m_Mesh.Destroy();
@@ -305,6 +421,8 @@ void Application::Shutdown()
 	ImGui_ImplOpenGL3_Shutdown();
 	ImGui_ImplSDL3_Shutdown();
 	ImGui::DestroyContext();
+
+	Profiler::Get().ShutdownGpu();
 
 	if (m_GLContext)
 	{

@@ -11,7 +11,7 @@ Hobby project --> learning game engine architecture.
  + Graphics API: OpenGL 3.3 Core (More APIs planned)
 
 ## **Current Features**
-```
+
  + Shader class
  + Mesh class
  + Logging system
@@ -19,7 +19,7 @@ Hobby project --> learning game engine architecture.
  + VSync controls
  + Texture loading
  + Cube
-```
+
 ## **Roadmap**
 Engine development is organized in phases:
 

@@ -10,6 +10,7 @@
 #include "Input.h"
 #include "Texture.h"
 #include "Frustum.h"
+#include "Terrain.h"
 
 class Application
 {
@@ -45,6 +46,7 @@ private:
 	Camera m_Camera;
 	Input m_Input;
 	Frustum m_Frustum;
+	Terrain m_Terrain;
 
 	//Cube
 	std::vector<Transform> m_CubeTransform;

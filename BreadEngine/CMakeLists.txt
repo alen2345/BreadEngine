@@ -21,6 +21,8 @@ add_executable(BreadEngine
 	Profiler.h
 	Frustum.cpp
 	Frustum.h
+	Terrain.cpp
+	Terrain.h
 )
 
 #Enable C++20

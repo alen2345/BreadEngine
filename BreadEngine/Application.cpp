@@ -142,6 +142,12 @@ bool Application::Init()
 		indices.insert(indices.end(), { b, b + 1, b + 2,  b + 2, b + 3, b });
 	}
 
+	if (!m_Terrain.Generate(/*gridSize*/ 40, /*cellSize*/ 1.0f, /*uvTileSize*/ 2.0f))
+	{
+		LOG_ERROR("Failed to create terrain");
+		return false;
+	}
+
 	if (!m_Mesh.Create(vertices, indices))
 	{
 		LOG_ERROR("Failed to create cube mesh");
@@ -352,6 +358,9 @@ void Application::Render()
 		m_Shader.SetFloat("uSpecularStrength", m_SpecularStrength);
 		m_Shader.SetFloat("uShininess", m_Shininess);
 
+		//Terrain
+		m_Terrain.Draw();
+
 		if (!visibleModels.empty())
 		{
 			m_Mesh.UpdateInstances(visibleModels);
@@ -540,6 +549,7 @@ glm::vec3 Application::RandomColor()
 
 void Application::Shutdown()
 {
+	m_Terrain.Destroy();
 	m_Mesh.Destroy();
 	m_Texture.Destroy();
 	m_Shader.Destroy();

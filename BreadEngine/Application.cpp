@@ -93,7 +93,8 @@ bool Application::Init()
 	}
 
 	std::vector<float> vertices =
-	{   -0.5f, -0.5f, 0.5f,  0,0,1, 0,0,  0.5f, -0.5f, 0.5f,  0,0,1,  1,0,//front
+	{   
+		-0.5f, -0.5f, 0.5f,  0,0,1, 0,0,  0.5f, -0.5f, 0.5f,  0,0,1,  1,0,//front
 		0.5f, 0.5f, 0.5f,  0,0,1, 1,1,   -0.5f, 0.5f, 0.5f,  0,0,1,  0,1,//normal(0, 0, 1)
 
 		0.5f, -0.5f, -0.5f,  0,0,-1, 0,0,  -0.5f, -0.5f, -0.5f,  0,0,-1,  1,0,//back 
@@ -116,6 +117,21 @@ bool Application::Init()
 		0.5f, -0.5f, 0.5f,  0,-1,0, 1,1,  -0.5f, -0.5f, 0.5f, 0,-1,0, 0,1//normal(0, -1, 0)
 
 	};
+
+	const int gridSize = 10;
+	const float spacing = 2.5f;
+
+	m_CubeTransform.clear();
+	for (int x = 0; x < gridSize; ++x)
+	{
+		for (int z = 0; z < gridSize; ++z)
+		{
+			Transform t;
+			t.position = glm::vec3((x - gridSize / 2) * spacing, 0.0f, (z - gridSize / 2) * spacing);
+			m_CubeTransform.push_back(t);
+		}
+	}
+	m_TotalCubes = (int)m_CubeTransform.size();
 
 	std::vector<unsigned int>indices; 
 	for (unsigned int face = 0; face < 6; ++face)
@@ -215,7 +231,7 @@ void Application::ProcessEvents()
 			}
 
 			break;
-		}
+		} 
 	}
 }
 
@@ -225,9 +241,12 @@ void Application::Update(float dt)
 	if (m_SpinCube)
 	{
 		m_Time += dt;
+		glm::quat rot = glm::angleAxis(m_Time, glm::normalize(glm::vec3(0.5f, 1.0f, 0.0f)));
+		for (auto& t : m_CubeTransform)
+		{
+			t.rotation = rot;
+		}
 	}
-
-	m_CubeTransform.rotation = glm::angleAxis(m_Time, glm::normalize(glm::vec3(0.5f, 1.0f, 0.0f)));
 
 	if(m_ColorCycle)
 	{
@@ -277,11 +296,13 @@ void Application::Update(float dt)
 
 void Application::Render()
 {
+	glm::mat4 view = m_Camera.GetViewMatrix();
+	glm::mat4 proj = m_Camera.GetProjectionMatrix();
+
+	m_DrawnCubes = 0;
+
 	glClearColor(0.08f, 0.08f, 0.12f, 1.0f); //App Background Color
 	glClear(GL_COLOR_BUFFER_BIT | GL_DEPTH_BUFFER_BIT);
-
-	glm::mat4 model = m_CubeTransform.GetMatrix();
-	glm::mat3 normalMatrix = glm::transpose(glm::inverse(glm::mat3(model)));
 
 	//Drawing
 	//Scene
@@ -293,10 +314,8 @@ void Application::Render()
 		m_Shader.Bind();
 		m_Texture.Bind();
 		m_Shader.SetInt("uTexture", 0);
-		m_Shader.SetMat4("uModel", m_CubeTransform.GetMatrix());
 		m_Shader.SetMat4("uView", m_Camera.GetViewMatrix());
 		m_Shader.SetMat4("uProjection", m_Camera.GetProjectionMatrix());
-		m_Shader.SetMat3("uNormalMatrix", normalMatrix);
 		m_Shader.SetVec3("uLightDir", glm::normalize(m_LightDir));
 		m_Shader.SetVec3("uLightColor", m_LightColor);
 		m_Shader.SetVec3("uViewPos", m_Camera.position);
@@ -304,7 +323,17 @@ void Application::Render()
 		m_Shader.SetFloat("uSpecularStrength", m_SpecularStrength);
 		m_Shader.SetFloat("uShininess", m_Shininess);
 
-		m_Mesh.Draw();
+		for (auto& cubeT : m_CubeTransform)
+		{
+			glm::mat4 model = cubeT.GetMatrix();
+			glm::mat3 normalMatrix = glm::transpose(glm::inverse(glm::mat3(model)));
+
+			m_Shader.SetMat4("uModel", model);
+			m_Shader.SetMat3("uNormalMatrix", normalMatrix);
+			m_Mesh.Draw();
+			++m_DrawnCubes;
+		}
+
 	}
 	Profiler::Get().EndGpu();
 
@@ -345,6 +374,10 @@ void Application::Render()
 		ImGui::SliderFloat("Ambient", &m_AmbientStrength, 0.0f, 1.0f);
 		ImGui::SliderFloat("Specular", &m_SpecularStrength, 0.0f, 2.0f);
 		ImGui::SliderFloat("Shininess", &m_Shininess, 1.0f, 256.0f);
+		ImGui::Separator();
+
+		//Frustum Culling
+		ImGui::Text("Object: %d drawn / %d total", m_DrawnCubes, m_TotalCubes);
 
 		//RandomColor Randomizer
 		if (ImGui::Button("Randomize Light Color"))

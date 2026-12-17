@@ -14,7 +14,7 @@ class Application
 {
 public:
 	void SetTargetFPS(float fps);
-	int GetTargetFPS() const { return m_TargetFPS;  }
+	float GetTargetFPS() const { return m_TargetFPS;  }
 
 	Application() = default;
 	~Application();
@@ -40,9 +40,14 @@ private:
 	Shader m_Shader;
 	Mesh m_Mesh;
 	Texture m_Texture;
-	Transform m_CubeTransform;
 	Camera m_Camera;
 	Input m_Input;
+
+	//Cube
+	std::vector<Transform> m_CubeTransform;
+	int m_TotalCubes = 0;
+	int m_DrawnCubes = 0;
+	int m_CulledCubes = 0;
 	
 	//Lighting
 	glm::vec3 m_LightDir{ -0.4f, -0.8f, -0.3f };

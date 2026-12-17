@@ -93,12 +93,28 @@ bool Application::Init()
 	}
 
 	std::vector<float> vertices =
-	{   -0.5f, -0.5f, 0.5f, 0, 0,  0.5f, -0.5f, 0.5f, 1, 0,  0.5f, 0.5f, 0.5f, 1, 1,  -0.5f, 0.5f, 0.5f, 0, 1, //front
-		0.5f, -0.5f, -0.5f, 0, 0,  -0.5f, -0.5f, -0.5f, 1, 0,  -0.5f, 0.5f, -0.5f, 1, 1,  0.5f, 0.5f, -0.5f, 0, 1, //back
-		0.5f, -0.5f, 0.5f, 0, 0,  0.5f, -0.5f, -0.5f, 1, 0,  0.5f, 0.5f, -0.5f, 1, 1,  0.5f, 0.5f, 0.5f, 0, 1, //right
-		-0.5f, -0.5f, -0.5f, 0, 0,  -0.5f, -0.5f, 0.5f, 1, 0,  -0.5f, 0.5f, 0.5f, 1, 1,  -0.5f, 0.5f, -0.5f, 0, 1,//left
-		-0.5f, 0.5f, 0.5f, 0, 0,  0.5f, 0.5f, 0.5f, 1, 0,  0.5f, 0.5f, -0.5f, 1, 1,  -0.5f, 0.5f, -0.5f, 0, 1,//top
-		-0.5f, -0.5f, -0.5f, 0, 0,  0.5f, -0.5f, -0.5f, 1, 0,  0.5f, -0.5f, 0.5f, 1, 1,  -0.5f, -0.5f, 0.5f, 0, 1//bottom
+	{   -0.5f, -0.5f, 0.5f,  0,0,1, 0,0,  0.5f, -0.5f, 0.5f,  0,0,1,  1,0,//front
+		0.5f, 0.5f, 0.5f,  0,0,1, 1,1,   -0.5f, 0.5f, 0.5f,  0,0,1,  0,1,//normal(0, 0, 1)
+
+		0.5f, -0.5f, -0.5f,  0,0,-1, 0,0,  -0.5f, -0.5f, -0.5f,  0,0,-1,  1,0,//back 
+		-0.5f, 0.5f, -0.5f,  0,0,-1, 1,1,  0.5f, 0.5f, -0.5f,  0,0,-1,  0,1,//normal(0, 0, -1)
+
+
+		0.5f, -0.5f, 0.5f,  1, 0, 0, 0,0,  0.5f, -0.5f, -0.5f,  1,0,0, 1,0,//right  
+		0.5f, 0.5f, -0.5f,  1, 0, 0, 1,1,  0.5f, 0.5f, 0.5f,  1,0,0, 0,1,//normal(1, 0, 0)
+
+
+		-0.5f, -0.5f, -0.5f,  -1,0,0, 0,0,  -0.5f, -0.5f, 0.5f, -1,0,0, 1,0,//left
+		-0.5f, 0.5f, 0.5f,  -1,0,0, 1,1,  -0.5f, 0.5f, -0.5f, -1,0,0, 0,1,//normal(-1, 0, 0)
+
+
+		-0.5f, 0.5f, 0.5f,  0,1,0, 0,0,  0.5f, 0.5f, 0.5f,  0,1,0, 1,0,//top 
+		0.5f, 0.5f, -0.5f,  0,1,0, 1,1,  -0.5f, 0.5f, -0.5f, 0,1,0, 0,1,//normal(0, -1, 0)
+
+
+		-0.5f, -0.5f, -0.5f,  0,-1,0, 0,0, 0.5f, -0.5f, -0.5f, 0,-1,0, 1,0,//bottom(-y)  
+		0.5f, -0.5f, 0.5f,  0,-1,0, 1,1,  -0.5f, -0.5f, 0.5f, 0,-1,0, 0,1//normal(0, -1, 0)
+
 	};
 
 	std::vector<unsigned int>indices; 
@@ -184,10 +200,10 @@ void Application::ProcessEvents()
 			}
 
 			//Mouse cursor switch
-			if (e.key.key == SDLK_TAB && !e.key.repeat)
-			{
-				SetMouseCaptured(!m_MouseCaptured);
-			}
+			//if (e.key.key == SDLK_TAB && !e.key.repeat)
+			//{
+			//	SetMouseCaptured(!m_MouseCaptured);
+			//}
 			break;
 
 		case SDL_EVENT_WINDOW_PIXEL_SIZE_CHANGED:
@@ -212,6 +228,18 @@ void Application::Update(float dt)
 	}
 
 	m_CubeTransform.rotation = glm::angleAxis(m_Time, glm::normalize(glm::vec3(0.5f, 1.0f, 0.0f)));
+
+	if(m_ColorCycle)
+	{
+		m_ColorCycleTimer += dt;
+		if (m_ColorCycleTimer >= m_ColorCycleInterval)
+		{
+			m_ColorCycleTimer = 0.0f;
+			m_ColorCycleTarget = RandomColor();
+		}
+
+		m_LightColor = glm::mix(m_LightColor, m_ColorCycleTarget, dt * m_ColorCycleSpeed);
+	}
 
 	if (!m_MouseCaptured)
 	{
@@ -252,17 +280,30 @@ void Application::Render()
 	glClearColor(0.08f, 0.08f, 0.12f, 1.0f); //App Background Color
 	glClear(GL_COLOR_BUFFER_BIT | GL_DEPTH_BUFFER_BIT);
 
+	glm::mat4 model = m_CubeTransform.GetMatrix();
+	glm::mat3 normalMatrix = glm::transpose(glm::inverse(glm::mat3(model)));
+
 	//Drawing
 	//Scene
 	Profiler::Get().BeginGpu();
 	{
 		ScopedTimer t(Profiler::Section::SceneCpu);
+
+		//Shaders
 		m_Shader.Bind();
 		m_Texture.Bind();
 		m_Shader.SetInt("uTexture", 0);
 		m_Shader.SetMat4("uModel", m_CubeTransform.GetMatrix());
 		m_Shader.SetMat4("uView", m_Camera.GetViewMatrix());
 		m_Shader.SetMat4("uProjection", m_Camera.GetProjectionMatrix());
+		m_Shader.SetMat3("uNormalMatrix", normalMatrix);
+		m_Shader.SetVec3("uLightDir", glm::normalize(m_LightDir));
+		m_Shader.SetVec3("uLightColor", m_LightColor);
+		m_Shader.SetVec3("uViewPos", m_Camera.position);
+		m_Shader.SetFloat("uAmbientStrength", m_AmbientStrength);
+		m_Shader.SetFloat("uSpecularStrength", m_SpecularStrength);
+		m_Shader.SetFloat("uShininess", m_Shininess);
+
 		m_Mesh.Draw();
 	}
 	Profiler::Get().EndGpu();
@@ -284,10 +325,10 @@ void Application::Render()
 	if (m_ShowDebug)
 	{
 		ImGui::Begin("Debug");
-
 		ImGui::Text("FPS: %.0f (%.2f ms)", io.Framerate, 1000.0f / io.Framerate);
 		ImGui::Separator();
 
+		//Camera
 		ImGui::Text("Camera");
 		ImGui::Text("Position: %.2f, %.2f, %.2f",
 			m_Camera.position.x, m_Camera.position.y, m_Camera.position.z);
@@ -296,6 +337,26 @@ void Application::Render()
 		ImGui::SliderFloat("Move speed", &m_MoveSpeed, 1.0f, 40.0f);
 		ImGui::SliderFloat("Mouse Sensitivity", &m_Sensitivity, 0.01f, 0.5f);
 		ImGui::Separator();
+
+		//Lighting
+		ImGui::Text("Lighting");
+		ImGui::SliderFloat3("Light Direction", &m_LightDir.x, -1.0f, 1.0f);
+		ImGui::ColorEdit3("Light Color", &m_LightColor.x);
+		ImGui::SliderFloat("Ambient", &m_AmbientStrength, 0.0f, 1.0f);
+		ImGui::SliderFloat("Specular", &m_SpecularStrength, 0.0f, 2.0f);
+		ImGui::SliderFloat("Shininess", &m_Shininess, 1.0f, 256.0f);
+
+		//RandomColor Randomizer
+		if (ImGui::Button("Randomize Light Color"))
+		{
+			m_LightColor = RandomColor();
+		}
+		ImGui::Checkbox("Cycle Colors", &m_ColorCycle);
+		if (m_ColorCycle)
+		{
+			ImGui::SliderFloat("New Cycle interval (s)", &m_ColorCycleInterval, 0.2f, 5.0f);
+			ImGui::SliderFloat("Blend Speed", &m_ColorCycleSpeed, 0.2f, 10.0f);
+		}
 
 		ImGui::Checkbox("Spin cube", &m_SpinCube);
 
@@ -410,6 +471,14 @@ void Application::ApplyVSync()
 	{
 		LOG_INFO("VSync: on (adaptive not supported)");
 	}
+}
+
+glm::vec3 Application::RandomColor()
+{
+	static std::mt19937 rng(std::random_device{}());
+	static std::uniform_real_distribution<float> dist(0.0f, 1.0f);
+
+	return glm::vec3(dist(rng), dist(rng), dist(rng));
 }
 
 void Application::Shutdown()

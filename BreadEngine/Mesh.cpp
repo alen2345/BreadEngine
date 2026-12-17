@@ -8,7 +8,7 @@ bool Mesh::Create(const std::vector<float>& vertices,
 {
 	Destroy();
 
-	const int stride = 5 * sizeof(float);
+	const int stride = 8 * sizeof(float);
 
 	if (vertices.empty() || indices.empty())
 	{
@@ -33,9 +33,13 @@ bool Mesh::Create(const std::vector<float>& vertices,
 	glVertexAttribPointer(0, 3, GL_FLOAT, GL_FALSE, stride, (void*)0);
 	glEnableVertexAttribArray(0);
 
-	//Attribute 1 : UVs
-	glVertexAttribPointer(1, 2, GL_FLOAT, GL_FALSE, stride, (void*)(3 * sizeof(float)));
+	//Attribute 1 : Normal
+	glVertexAttribPointer(1, 3, GL_FLOAT, GL_FALSE, stride, (void*)(3 * sizeof(float)));
 	glEnableVertexAttribArray(1);
+
+	//Attribute 2 : UVs
+	glVertexAttribPointer(2, 2, GL_FLOAT, GL_FALSE, stride, (void*)(6 * sizeof(float)));
+	glEnableVertexAttribArray(2);
 
 	glBindVertexArray(0); //
 	return true;

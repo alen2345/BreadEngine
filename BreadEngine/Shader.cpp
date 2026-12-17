@@ -134,3 +134,8 @@ void Shader::SetMat4(const char* name, const glm::mat4& m) const
 {
 	glUniformMatrix4fv(Loc(m_Program, name), 1, GL_FALSE, glm::value_ptr(m));
 }
+
+void Shader::SetMat3(const char* name, const glm::mat3& m) const
+{
+	glUniformMatrix3fv(Loc(m_Program, name), 1, GL_FALSE, glm::value_ptr(m));
+}

@@ -1,6 +1,7 @@
 #pragma once  
 
 #include <SDL3/SDL_video.h>
+#include <random>
 
 #include "Shader.h"
 #include "Mesh.h"
@@ -42,14 +43,31 @@ private:
 	Transform m_CubeTransform;
 	Camera m_Camera;
 	Input m_Input;
+	
+	//Lighting
+	glm::vec3 m_LightDir{ -0.4f, -0.8f, -0.3f };
+	glm::vec3 m_LightColor{ 1.0f, 0.95f, 0.85f };
+	glm::vec3 RandomColor();
+	glm::vec3 m_ColorCycleTarget{ 1.0f, 1.0f, 1.0f };
+	float m_AmbientStrength = 0.15f;
+	float m_SpecularStrength = 0.4f;
+	float m_Shininess = 32.0f;
+	float m_ColorCycleTimer = 0.0f;
+	float m_ColorCycleInterval = 0.3f;
+	float m_ColorCycleSpeed = 2.0f;
 
+	//System
 	float m_Time = 0.0f;
 	float m_MoveSpeed = 4.0f;
 	float m_Sensitivity = 0.1f;
+
+	//Framerate
 	float m_TargetFPS = 0; //0 = No Cap
 	
+	//DebugPanel
 	bool m_MouseCaptured = false;
-	bool m_ShowDebug = true;
+	bool m_ShowDebug = false;
 	bool m_SpinCube = true;
 	bool m_VSync = true;
+	bool m_ColorCycle = false;
 };

@@ -45,6 +45,43 @@ bool Mesh::Create(const std::vector<float>& vertices,
 	return true;
 }
 
+void Mesh::SetupInstancing(int maxInstances)
+{
+	m_MaxInstances = maxInstances;
+
+	glBindVertexArray(m_VAO);
+
+	glGenBuffers(1, &m_InstanceVBO);
+	glBindBuffer(GL_ARRAY_BUFFER, m_InstanceVBO);
+
+	glBufferData(GL_ARRAY_BUFFER, maxInstances * sizeof(glm::mat4), nullptr, GL_DYNAMIC_DRAW);
+
+	std::size_t vec4Size = sizeof(glm::vec4);
+	for(int i = 0; i < 4; ++i)
+	{
+		glEnableVertexAttribArray(3 + i);
+		glVertexAttribPointer(3 + i, 4, GL_FLOAT, GL_FALSE, sizeof(glm::mat4), (void*)(i * vec4Size));
+		glVertexAttribDivisor(3 + i, 1); // advance once per instance
+	}
+
+	glBindVertexArray(0);
+}
+
+void Mesh::UpdateInstances(const std::vector<glm::mat4>& models)
+{
+	glBindBuffer(GL_ARRAY_BUFFER, m_InstanceVBO);
+	glBufferSubData(GL_ARRAY_BUFFER, 0, (GLsizeiptr)(models.size() * sizeof(glm::mat4)), models.data());
+}
+
+void Mesh::DrawInstanced(int count) const
+{
+	glBindVertexArray(m_VAO);
+	glDrawElementsInstanced(GL_TRIANGLES, m_IndexCount, GL_UNSIGNED_INT, (void*)0, count);
+	glBindVertexArray(0);
+
+	Profiler::Get().AddDrawCall(m_IndexCount / 3 * count); // report triangle total
+}
+
 void Mesh::Draw() const
 {
 	glBindVertexArray(m_VAO);

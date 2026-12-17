@@ -148,6 +148,7 @@ bool Application::Init()
 		return false;
 	}
 
+	m_Mesh.SetupInstancing(m_TotalCubes);
 
 	m_Running = true;
 	SetMouseCaptured(true);
@@ -303,8 +304,31 @@ void Application::Render()
 
 	m_Frustum.ExtractFromMatrix(proj * view);
 
+	static std::vector<glm::mat4> visibleModels;
+	visibleModels.clear();
+
 	m_DrawnCubes = 0;
 	m_CulledCubes = 0;
+
+	for (auto& cubeT : m_CubeTransform)
+	{
+
+		if (m_EnableCulling && !m_Frustum.SphereInFrustum(cubeT.position, m_CubeBoundingRadius))
+		{
+			++m_CulledCubes;
+			continue;
+		}
+
+		//glm::mat4 model = cubeT.GetMatrix();
+		//glm::mat3 normalMatrix = glm::transpose(glm::inverse(glm::mat3(model)));
+
+		//m_Shader.SetMat4("uModel", model);
+		//m_Shader.SetMat3("uNormalMatrix", normalMatrix);
+		//m_Mesh.Draw();
+
+		visibleModels.push_back(cubeT.GetMatrix());
+		++m_DrawnCubes;
+	}
 
 	glClearColor(0.08f, 0.08f, 0.12f, 1.0f); //App Background Color
 	glClear(GL_COLOR_BUFFER_BIT | GL_DEPTH_BUFFER_BIT);
@@ -319,8 +343,8 @@ void Application::Render()
 		m_Shader.Bind();
 		m_Texture.Bind();
 		m_Shader.SetInt("uTexture", 0);
-		m_Shader.SetMat4("uView", m_Camera.GetViewMatrix());
-		m_Shader.SetMat4("uProjection", m_Camera.GetProjectionMatrix());
+		m_Shader.SetMat4("uView", view);
+		m_Shader.SetMat4("uProjection", proj);
 		m_Shader.SetVec3("uLightDir", glm::normalize(m_LightDir));
 		m_Shader.SetVec3("uLightColor", m_LightColor);
 		m_Shader.SetVec3("uViewPos", m_Camera.position);
@@ -328,24 +352,11 @@ void Application::Render()
 		m_Shader.SetFloat("uSpecularStrength", m_SpecularStrength);
 		m_Shader.SetFloat("uShininess", m_Shininess);
 
-		for (auto& cubeT : m_CubeTransform)
+		if (!visibleModels.empty())
 		{
-
-			if (m_EnableCulling && !m_Frustum.SphereInFrustum(cubeT.position, m_CubeBoundingRadius))
-			{
-				++m_CulledCubes;
-				continue;
-			}
-
-			glm::mat4 model = cubeT.GetMatrix();
-			glm::mat3 normalMatrix = glm::transpose(glm::inverse(glm::mat3(model)));
-
-			m_Shader.SetMat4("uModel", model);
-			m_Shader.SetMat3("uNormalMatrix", normalMatrix);
-			m_Mesh.Draw();
-			++m_DrawnCubes;
+			m_Mesh.UpdateInstances(visibleModels);
+			m_Mesh.DrawInstanced((int)visibleModels.size());
 		}
-
 	}
 	Profiler::Get().EndGpu();
 

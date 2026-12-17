@@ -121,6 +121,8 @@ bool Application::Init()
 	const int gridSize = 10;
 	const float spacing = 2.5f;
 
+	m_CubeBoundingRadius = 0.5f * std::sqrt(3.0f);
+
 	m_CubeTransform.clear();
 	for (int x = 0; x < gridSize; ++x)
 	{
@@ -299,7 +301,10 @@ void Application::Render()
 	glm::mat4 view = m_Camera.GetViewMatrix();
 	glm::mat4 proj = m_Camera.GetProjectionMatrix();
 
+	m_Frustum.ExtractFromMatrix(proj * view);
+
 	m_DrawnCubes = 0;
+	m_CulledCubes = 0;
 
 	glClearColor(0.08f, 0.08f, 0.12f, 1.0f); //App Background Color
 	glClear(GL_COLOR_BUFFER_BIT | GL_DEPTH_BUFFER_BIT);
@@ -325,6 +330,13 @@ void Application::Render()
 
 		for (auto& cubeT : m_CubeTransform)
 		{
+
+			if (m_EnableCulling && !m_Frustum.SphereInFrustum(cubeT.position, m_CubeBoundingRadius))
+			{
+				++m_CulledCubes;
+				continue;
+			}
+
 			glm::mat4 model = cubeT.GetMatrix();
 			glm::mat3 normalMatrix = glm::transpose(glm::inverse(glm::mat3(model)));
 
@@ -377,7 +389,8 @@ void Application::Render()
 		ImGui::Separator();
 
 		//Frustum Culling
-		ImGui::Text("Object: %d drawn / %d total", m_DrawnCubes, m_TotalCubes);
+		ImGui::Checkbox("Enable Frustum Culling", &m_EnableCulling);
+		ImGui::Text("Object: %d drawn, %d culled, %d total", m_DrawnCubes, m_CulledCubes, m_TotalCubes);
 
 		//RandomColor Randomizer
 		if (ImGui::Button("Randomize Light Color"))

@@ -9,6 +9,7 @@
 #include "Camera.h"
 #include "Input.h"
 #include "Texture.h"
+#include "Frustum.h"
 
 class Application
 {
@@ -37,11 +38,13 @@ private:
 	SDL_GLContext m_GLContext = nullptr;
 	bool m_Running = false;
 
+	//Component
 	Shader m_Shader;
 	Mesh m_Mesh;
 	Texture m_Texture;
 	Camera m_Camera;
 	Input m_Input;
+	Frustum m_Frustum;
 
 	//Cube
 	std::vector<Transform> m_CubeTransform;
@@ -69,6 +72,10 @@ private:
 	//Framerate
 	float m_TargetFPS = 0; //0 = No Cap
 	
+	//Culling system
+	bool m_EnableCulling = true;
+	float m_CubeBoundingRadius = 0.0f;
+
 	//DebugPanel
 	bool m_MouseCaptured = false;
 	bool m_ShowDebug = false;

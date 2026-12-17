@@ -19,6 +19,8 @@ add_executable(BreadEngine
 	Log.h
 	Profiler.cpp
 	Profiler.h
+	Frustum.cpp
+	Frustum.h
 )
 
 #Enable C++20

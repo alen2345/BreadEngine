@@ -27,6 +27,7 @@ Engine development is organized in phases:
 - [X] Basic Lighting (Blinn-Phong)
 - [X] Terrain grid (Chunks, grid)
 - [X] Frustum culling
+- [ ] model loader (glTF, etc)
 - [ ] Asset pipeline
 - [ ] Asset pipeline optimizer
 - [ ] World streaming

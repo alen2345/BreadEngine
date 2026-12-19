@@ -17,6 +17,7 @@ find_package(imgui CONFIG REQUIRED)
 
 #PATH
 find_path(STB_INCLUDE_DIRS "stb_image.h")
+find_path(CGLTF_INCLUDE_DIRS "cgltf.h")
 
 #ENGINE SOURCES DIRECTORY
 add_subdirectory(BreadEngine)

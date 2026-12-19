@@ -111,6 +111,12 @@ void Mesh::Destroy()
 		m_VAO = 0;
 	}
 
+	if (m_InstanceVBO)
+	{
+		glDeleteBuffers(1, &m_InstanceVBO);
+		m_InstanceVBO = 0;
+	}
+
 	m_IndexCount = 0;
 }
 

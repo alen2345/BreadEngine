@@ -11,6 +11,7 @@
 #include "Texture.h"
 #include "Frustum.h"
 #include "Terrain.h"
+#include "Model.h"
 
 class Application
 {
@@ -47,6 +48,7 @@ private:
 	Input m_Input;
 	Frustum m_Frustum;
 	Terrain m_Terrain;
+	Model m_TestModel;
 
 	//Cube
 	std::vector<Transform> m_CubeTransform;

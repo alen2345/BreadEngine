@@ -157,6 +157,16 @@ bool Application::Init()
 
 	m_Mesh.SetupInstancing(m_TotalCubes);
 
+	if (!m_TestModel.LoadFromFile(base + "models/Box.glb"))
+	{
+		LOG_WARN("No test model found - skipping model draw");
+	}
+	else
+	{
+		m_TestModel.transform.position = glm::vec3(0.0f, 6.0f, 0.0f); // float above terrain/cube
+		m_TestModel.transform.scale = glm::vec3(2.0f);
+	}
+
 	m_Running = true;
 	SetMouseCaptured(true);
 	//SDL_SetWindowRelativeMouseMode(m_Window, true); // hide cursor. report raw movement.
@@ -362,6 +372,9 @@ void Application::Render()
 		//Terrain
 		m_Terrain.Draw(m_Frustum, m_EnableCulling);
 
+		//Testing gltf 3d model. 
+		m_TestModel.Draw();
+
 		if (!visibleModels.empty())
 		{
 			m_Mesh.UpdateInstances(visibleModels);
@@ -553,6 +566,7 @@ glm::vec3 Application::RandomColor()
 
 void Application::Shutdown()
 {
+	m_TestModel.Destroy();
 	m_Terrain.Destroy();
 	m_Mesh.Destroy();
 	m_Texture.Destroy();

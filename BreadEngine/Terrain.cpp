@@ -3,10 +3,23 @@
 
 #include <vector>
 
-bool Terrain::Generate(int gridSize, float cellSize, float uvTileSize)
+#define STB_PERLIN_IMPLEMENTATION
+#include <stb_perlin.h>
+
+static float SampleHeight(float worldX, float worldZ, float heightScale, float noiseScale)
+{
+	float n = stb_perlin_noise3(worldX * noiseScale, 0.0f, worldZ * noiseScale, 0, 0, 0);
+
+	return n * heightScale;
+}
+
+bool Terrain::Generate(int gridSize, float cellSize, float uvTileSize,
+	float heightScale, float noiseScale)
 {
 	std::vector<float> vertices;
 	vertices.reserve((gridSize + 1) * (gridSize + 1) * 8);
+
+	const float epsilon = 0.1f;
 
 	for (int z = 0; z <= gridSize; ++z)
 	{
@@ -14,15 +27,27 @@ bool Terrain::Generate(int gridSize, float cellSize, float uvTileSize)
 		{
 			float worldX = (x - gridSize / 2.0f) * cellSize;
 			float worldZ = (z - gridSize / 2.0f) * cellSize;
+			float worldY = SampleHeight(worldX, worldZ, heightScale, noiseScale);
+
+			//Sample 4 neighbors to estimate slope
+			float hL = SampleHeight(worldX - epsilon, worldZ, heightScale, noiseScale);
+			float hR = SampleHeight(worldX + epsilon, worldZ, heightScale, noiseScale);
+			float hD = SampleHeight(worldX, epsilon - worldZ, heightScale, noiseScale);
+			float hU = SampleHeight(worldX, epsilon + worldZ, heightScale, noiseScale);
+
+			//2 tangent vectors along the surface, built from height differences
+			glm::vec3 tangentX(2.0f * epsilon, hR - hL, 0.0f);
+			glm::vec3 tangentZ(0.0f, hU - hD, 2.0f * epsilon);
+			glm::vec3 normal = glm::normalize(glm::cross(tangentZ, tangentX));
 
 			vertices.push_back(worldX);
-			vertices.push_back(0.0f);
+			vertices.push_back(worldY);
 			vertices.push_back(worldZ);
 
 			//Normal
-			vertices.push_back(0.0f);
-			vertices.push_back(1.0f);
-			vertices.push_back(0.0f);
+			vertices.push_back(normal.x);
+			vertices.push_back(normal.y);
+			vertices.push_back(normal.z);
 
 			//UV tiles
 			vertices.push_back(worldX / uvTileSize);

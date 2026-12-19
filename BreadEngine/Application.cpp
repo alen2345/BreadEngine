@@ -142,7 +142,8 @@ bool Application::Init()
 		indices.insert(indices.end(), { b, b + 1, b + 2,  b + 2, b + 3, b });
 	}
 
-	if (!m_Terrain.Generate(/*gridSize*/ 40, /*cellSize*/ 1.0f, /*uvTileSize*/ 2.0f))
+	if (!m_Terrain.Generate(/*gridSize*/ 40, /*cellSize*/ 1.0f, /*uvTileSize*/ 2.0f,
+		/*heightScale*/ 4.0f, /*noiseScale*/ 0.08f))
 	{
 		LOG_ERROR("Failed to create terrain");
 		return false;

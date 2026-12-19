@@ -114,6 +114,35 @@ void Mesh::Destroy()
 	m_IndexCount = 0;
 }
 
+Mesh::Mesh(Mesh&& other) noexcept 
+	: m_VAO(other.m_VAO), m_VBO(other.m_VBO), m_EBO(other.m_EBO),
+	m_InstanceVBO(other.m_InstanceVBO), m_IndexCount(other.m_IndexCount),
+	m_MaxInstances(other.m_MaxInstances)
+{
+	other.m_VAO = other.m_VBO = other.m_EBO = other.m_InstanceVBO = 0;
+	other.m_IndexCount = other.m_MaxInstances = 0;
+}
+
+Mesh& Mesh::operator=(Mesh&& other) noexcept
+{
+	if (this != &other)
+	{
+		Destroy();
+
+		m_VAO = other.m_VAO;
+		m_VBO = other.m_VBO;
+		m_EBO = other.m_EBO;
+		m_InstanceVBO = other.m_InstanceVBO;
+		m_IndexCount = other.m_IndexCount;
+		m_MaxInstances = other.m_MaxInstances;
+
+		other.m_VAO = other.m_VBO = other.m_EBO = other.m_InstanceVBO = 0;
+		other.m_IndexCount = other.m_MaxInstances = 0;
+	}
+
+	return *this;
+}
+
 Mesh::~Mesh()
 {
 	Destroy();

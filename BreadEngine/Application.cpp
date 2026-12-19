@@ -142,7 +142,7 @@ bool Application::Init()
 		indices.insert(indices.end(), { b, b + 1, b + 2,  b + 2, b + 3, b });
 	}
 
-	if (!m_Terrain.Generate(/*gridSize*/ 40, /*cellSize*/ 1.0f, /*uvTileSize*/ 2.0f,
+	if (!m_Terrain.Generate(/*chunksPerSide*/ 4, /*chunkResolution*/ 10, /*cellSize*/ 1.0f, /*uvTileSize*/ 2.0f,
 		/*heightScale*/ 4.0f, /*noiseScale*/ 0.08f))
 	{
 		LOG_ERROR("Failed to create terrain");
@@ -360,7 +360,7 @@ void Application::Render()
 		m_Shader.SetFloat("uShininess", m_Shininess);
 
 		//Terrain
-		m_Terrain.Draw();
+		m_Terrain.Draw(m_Frustum, m_EnableCulling);
 
 		if (!visibleModels.empty())
 		{
@@ -412,6 +412,9 @@ void Application::Render()
 		//Frustum Culling
 		ImGui::Checkbox("Enable Frustum Culling", &m_EnableCulling);
 		ImGui::Text("Object: %d drawn, %d culled, %d total", m_DrawnCubes, m_CulledCubes, m_TotalCubes);
+
+		ImGui::Text("Terrain: %d drawn, %d culled, %d total",
+			m_Terrain.GetChunksDrawn(), m_Terrain.GetChunksCulled(), m_Terrain.GetChunksTotal());
 
 		//RandomColor Randomizer
 		if (ImGui::Button("Randomize Light Color"))

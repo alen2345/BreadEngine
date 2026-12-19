@@ -12,6 +12,9 @@ public:
 	Mesh(const Mesh&) = delete;
 	Mesh& operator = (const Mesh&) = delete;
 
+	Mesh(Mesh&& other) noexcept;
+	Mesh& operator=(Mesh&& other) noexcept;
+
 	bool Create(const std::vector<float>& vertices,
 				const std::vector<unsigned int>& indices);
 

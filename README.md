@@ -24,9 +24,9 @@ Hobby project --> learning game engine architecture.
 Engine development is organized in phases:
 
 - [X] Core foundations (windowing, shaders, mesh, camera, input, texture, logging, profiler, debug panel)
-- [ ] Lighting
-- [ ] Terrain grid
-- [ ] Frustum culling
+- [X] Basic Lighting (Blinn-Phong)
+- [X] Terrain grid (Chunks, grid)
+- [X] Frustum culling
 - [ ] Asset pipeline
 - [ ] Asset pipeline optimizer
 - [ ] World streaming
@@ -42,7 +42,6 @@ Engine development is organized in phases:
 | W A S D | Move |
 | E / Q | Up / Down |
 | Shift | Move Faster |
-| Tab | Release / lock mouse cursor |
 | F1 | Toggle debug panel |
 | Esc | Quit Program |
 

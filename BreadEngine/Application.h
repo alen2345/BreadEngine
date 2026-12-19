@@ -13,6 +13,8 @@
 #include "Terrain.h"
 #include "Model.h"
 
+enum class InspectorType { None, Camera, Model, Cube};
+
 class Application
 {
 public:
@@ -29,6 +31,8 @@ public:
 	void Run();
 
 private:
+	enum class InspectorType { None, Camera, Model, Cube };
+
 	void ProcessEvents();
 	void Update(float dt);
 	void Render();
@@ -49,6 +53,14 @@ private:
 	Frustum m_Frustum;
 	Terrain m_Terrain;
 	Model m_TestModel;
+
+	//Inspector
+	InspectorType m_InspectorSelection = InspectorType::None;
+	int m_InspectorCubeIndex = -1;
+
+	void DrawInspector();
+	glm::vec3 GetSelectedWorldPosition() const;
+	void FocusCameraOn(const glm::vec3& target);
 
 	//Cube
 	std::vector<Transform> m_CubeTransform;

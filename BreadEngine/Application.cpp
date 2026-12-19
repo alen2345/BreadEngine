@@ -374,11 +374,32 @@ void Application::Render()
 
 		//Testing gltf 3d model. 
 		m_TestModel.Draw();
+		if (m_InspectorSelection == InspectorType::Model)
+		{
+			glPolygonMode(GL_FRONT_AND_BACK, GL_LINE);
+			m_TestModel.Draw();
+			glPolygonMode(GL_FRONT_AND_BACK, GL_FILL);
+		}
 
 		if (!visibleModels.empty())
 		{
 			m_Mesh.UpdateInstances(visibleModels);
 			m_Mesh.DrawInstanced((int)visibleModels.size());
+		}
+
+		//Wireframe highlight for selected object
+		if (m_InspectorSelection == InspectorType::Cube &&
+			m_InspectorCubeIndex >= 0 && m_InspectorCubeIndex < (int)m_CubeTransform.size())
+		{
+			Transform highlight = m_CubeTransform[m_InspectorCubeIndex];
+			highlight.scale *= 1.05f; // avoid z-fighting with the solid cube underneath
+
+			std::vector<glm::mat4> single = { highlight.GetMatrix() };
+			m_Mesh.UpdateInstances(single);
+
+			glPolygonMode(GL_FRONT_AND_BACK, GL_LINE);
+			m_Mesh.DrawInstanced(1);
+			glPolygonMode(GL_FRONT_AND_BACK, GL_FILL);
 		}
 	}
 	Profiler::Get().EndGpu();
@@ -511,6 +532,8 @@ void Application::Render()
 
 		ImGui::TextDisabled("Tab: release cursor    F1: hide panel");
 		ImGui::End();
+
+		DrawInspector();
 	}
 
 	ImGui::Render();
@@ -556,12 +579,94 @@ void Application::ApplyVSync()
 	}
 }
 
-glm::vec3 Application::RandomColor()
+void Application::DrawInspector()
 {
-	static std::mt19937 rng(std::random_device{}());
-	static std::uniform_real_distribution<float> dist(0.0f, 1.0f);
+	ImGui::Begin("Inspector");
 
-	return glm::vec3(dist(rng), dist(rng), dist(rng));
+	//Camera Inspector
+	if (ImGui::Selectable("Camera", m_InspectorSelection == InspectorType::Camera))
+	{
+		m_InspectorSelection = InspectorType::Camera;
+	}
+
+	//Model Inspector
+	if (ImGui::Selectable("Model", m_InspectorSelection == InspectorType::Model))
+	{
+		m_InspectorSelection = InspectorType::Model;
+	}
+
+	//Terrain Inspector (read-only for now)
+	ImGui::Text("Terrain: %d chunks", m_Terrain.GetChunksTotal());
+
+	//Cube Grid: scrollable selectable list
+	if (ImGui::CollapsingHeader("Cubes", ImGuiTreeNodeFlags_DefaultOpen))
+	{
+		ImGui::BeginChild("CubeList", ImVec2(0, 150), true);
+		for (int i = 0; i < m_TotalCubes; ++i)
+		{
+			bool selected = (m_InspectorSelection == InspectorType::Cube && m_InspectorCubeIndex == i);
+			std::string label = "Cube" + std::to_string(i);
+			if (ImGui::Selectable(label.c_str(), selected))
+			{
+				m_InspectorSelection = InspectorType::Cube;
+				m_InspectorCubeIndex = i;
+			}
+		}
+		ImGui::EndChild();
+	}
+
+	//Properties
+	ImGui::Separator();
+	ImGui::Text("Properties");
+
+	switch (m_InspectorSelection)
+	{
+	case InspectorType::Camera:
+		ImGui::DragFloat3("Position##insp", &m_Camera.position.x, 0.1f);
+		ImGui::DragFloat("Yaw##insp", &m_Camera.yaw, 0.5f);
+		ImGui::DragFloat("Pitch##insp", &m_Camera.pitch, 0.5f, -89.0f, 89.0f);
+		break;
+
+	case InspectorType::Model:
+		ImGui::DragFloat3("Position##insp", &m_TestModel.transform.position.x, 0.1f);
+		ImGui::DragFloat3("Scale##insp", &m_TestModel.transform.scale.x, 0.05f);
+		break;
+
+	case InspectorType::Cube:
+		if (m_InspectorCubeIndex >= 0 && m_InspectorCubeIndex < (int)m_CubeTransform.size())
+		{
+			Transform t = m_CubeTransform[m_InspectorCubeIndex];
+			ImGui::DragFloat3("Position##insp", &t.position.x, 0.1f);
+			ImGui::DragFloat3("Scale##insp", &t.scale.x, 0.05f);
+			if (m_SpinCube)
+			{
+				ImGui::TextDisabled("(Rotation is overwritten every frame when cube spinning)");
+			}
+		}
+		break;
+	default:
+		ImGui::TextDisabled("Select");
+		break;
+	}
+
+	if (m_InspectorSelection != InspectorType::None)
+	{
+		if (ImGui::Button("Focus Camera"))
+		{
+			FocusCameraOn(GetSelectedWorldPosition());
+		}
+	}
+	ImGui::End();
+}
+
+void Application::FocusCameraOn(const glm::vec3& target)
+{
+	glm::vec3 offset(0.0f, 2.0f, 6.0f);
+	m_Camera.position = target + offset;
+
+	glm::vec3 toTarget = glm::normalize(target - m_Camera.position);
+	m_Camera.pitch = glm::degrees(asin(toTarget.y));
+	m_Camera.yaw = glm::degrees(atan2(toTarget.z, toTarget.x));
 }
 
 void Application::Shutdown()
@@ -591,6 +696,30 @@ void Application::Shutdown()
 	}
 
 	SDL_Quit();
+}
+
+glm::vec3 Application::RandomColor()
+{
+	static std::mt19937 rng(std::random_device{}());
+	static std::uniform_real_distribution<float> dist(0.0f, 1.0f);
+
+	return glm::vec3(dist(rng), dist(rng), dist(rng));
+}
+
+glm::vec3 Application::GetSelectedWorldPosition() const
+{
+	switch (m_InspectorSelection)
+	{
+	case InspectorType::Camera: return m_Camera.position;
+	case InspectorType::Model: return m_TestModel.transform.position;
+	case InspectorType::Cube:
+		if (m_InspectorCubeIndex >= 0 && m_InspectorCubeIndex < (int)m_CubeTransform.size())
+		{
+			return m_CubeTransform[m_InspectorCubeIndex].position;
+		}
+		return glm::vec3(0.0f);
+	default: return glm::vec3(0.0f);
+	}
 }
 
 Application::~Application()

@@ -28,6 +28,8 @@ Engine development is organized in phases:
 - [X] Terrain grid (Chunks, grid)
 - [X] Frustum culling
 - [ ] model loader (glTF, etc)
+- [X] base Inspector
+- [ ] full fledge Inspector
 - [ ] Asset pipeline
 - [ ] Asset pipeline optimizer
 - [ ] World streaming

@@ -1,4 +1,4 @@
-#include "Frustum.h"
+#include "Camera/Frustum.h"
 
 static glm::vec4 Row(const glm::mat4& m, int r)
 {

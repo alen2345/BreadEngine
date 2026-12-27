@@ -62,24 +62,23 @@ endif()
 #Exe build hold
 add_custom_target(CopyShaders ALL
 	COMMAND ${CMAKE_COMMAND} -E copy_directory
-		${CMAKE_CURRENT_SOURCE_DIR}/shaders
+		${CMAKE_CURRENT_SOURCE_DIR}/Assets/shaders
 		$<TARGET_FILE_DIR:BreadEngine>/shaders
-		
 	COMMENT "Copying shaders"
 )
 
-if(EXISTS ${CMAKE_CURRENT_SOURCE_DIR}/textures)
+if(EXISTS ${CMAKE_CURRENT_SOURCE_DIR}/Assets/textures)
 	add_custom_command(TARGET CopyShaders POST_BUILD
 		COMMAND ${CMAKE_COMMAND} -E copy_directory
-			${CMAKE_CURRENT_SOURCE_DIR}/textures
+			${CMAKE_CURRENT_SOURCE_DIR}/Assets/textures
 			$<TARGET_FILE_DIR:BreadEngine>/textures
 	)
 endif()
 
-if(EXISTS ${CMAKE_CURRENT_SOURCE_DIR}/models)
+if(EXISTS ${CMAKE_CURRENT_SOURCE_DIR}/Assets/models)
 	add_custom_command(TARGET CopyShaders POST_BUILD
 		COMMAND ${CMAKE_COMMAND} -E copy_directory
-			${CMAKE_CURRENT_SOURCE_DIR}/models
+			${CMAKE_CURRENT_SOURCE_DIR}/Assets/models
 			$<TARGET_FILE_DIR:BreadEngine>/models
 	)
 endif()

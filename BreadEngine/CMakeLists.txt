@@ -1,30 +1,38 @@
 ﻿#Engine Executable
 add_executable(BreadEngine
-	BreadEngine.cpp
-	BreadEngine.h
-	Application.cpp
-	Application.h
-	Shader.cpp
-	Shader.h
-	Mesh.cpp
-	Mesh.h 
-	Transform.h
-	Camera.cpp
-	Camera.h
-	Input.cpp
-	Input.h
-	Texture.cpp
-	Texture.h
-	Log.cpp
-	Log.h
-	Profiler.cpp
-	Profiler.h
-	Frustum.cpp
-	Frustum.h
-	Terrain.cpp
-	Terrain.h
-	Model.cpp
-	Model.h
+	Core/BreadEngine.cpp
+	Core/BreadEngine.h
+	Core/Application.cpp
+	Core/Application.h
+
+	Shader/Shader.cpp
+	Shader/Shader.h
+
+	Mesh/Mesh.cpp
+	Mesh/Mesh.h 
+
+	Camera/Camera.cpp
+	Camera/Camera.h
+	Camera/Frustum.cpp
+	Camera/Frustum.h
+
+	Input/Input.cpp
+	Input/Input.h
+
+	Texture/Texture.cpp
+	Texture/Texture.h
+
+	Debug/Log.cpp
+	Debug/Log.h
+
+	Debug/Profiler.cpp
+	Debug/Profiler.h
+
+	Scene/Transform.h
+	Scene/Terrain.cpp
+	Scene/Terrain.h
+	Scene/Model.cpp
+	Scene/Model.h
 )
 
 #Enable C++20

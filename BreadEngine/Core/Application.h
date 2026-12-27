@@ -3,15 +3,15 @@
 #include <SDL3/SDL_video.h>
 #include <random>
 
-#include "Shader.h"
-#include "Mesh.h"
-#include "Transform.h"
-#include "Camera.h"
-#include "Input.h"
-#include "Texture.h"
-#include "Frustum.h"
-#include "Terrain.h"
-#include "Model.h"
+#include "Shader/Shader.h"
+#include "Mesh/Mesh.h"
+#include "Camera/Camera.h"
+#include "Camera/Frustum.h"
+#include "Input/Input.h"
+#include "Texture/Texture.h"
+#include "Scene/Transform.h"
+#include "Scene/Terrain.h"
+#include "Scene/Model.h"
 
 enum class InspectorType { None, Camera, Model, Cube};
 

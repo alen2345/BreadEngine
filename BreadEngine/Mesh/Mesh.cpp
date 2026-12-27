@@ -1,5 +1,5 @@
-#include "Mesh.h"
-#include "Profiler.h"
+#include "Mesh/Mesh.h"
+#include "Debug/Profiler.h"
 
 #include <glad/glad.h>
 

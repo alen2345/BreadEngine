@@ -1,4 +1,5 @@
-#include "Shader.h"
+#include "Shader/Shader.h"
+
 #include <glm/gtc/type_ptr.hpp>
 #include <cstdio>
 #include <fstream>
@@ -91,7 +92,7 @@ bool Shader::LoadFromFiles(const std::string& vertexPath, const std::string& fra
 	return true;
 }
 
-void Shader::Destroy()
+void Shader::Destroy() 
 {
 	if (m_Program)
 	{

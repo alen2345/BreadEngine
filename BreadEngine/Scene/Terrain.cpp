@@ -1,5 +1,5 @@
-#include "Terrain.h"
-#include "Log.h"
+#include "Scene/Terrain.h"
+#include "Debug/Log.h"
 
 #include <vector>
 #include <limits>

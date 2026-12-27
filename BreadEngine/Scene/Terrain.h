@@ -1,7 +1,7 @@
 #pragma once 
 
-#include "Mesh.h"
-#include "Frustum.h"
+#include "Mesh/Mesh.h"
+#include "Camera/Frustum.h"
 
 #include <vector>
 #include <glm/glm.hpp>

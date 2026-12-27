@@ -1,6 +1,6 @@
-#include "Application.h"
-#include "Log.h"
-#include "Profiler.h"
+#include "Core/Application.h"
+#include "Debug/Log.h"
+#include "Debug/Profiler.h"
 
 #include <glad/glad.h>
 #include <SDL3/SDL.h>

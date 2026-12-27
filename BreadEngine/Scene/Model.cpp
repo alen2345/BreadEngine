@@ -1,5 +1,5 @@
-#include "Model.h"
-#include "Log.h"
+#include "Scene/Model.h"
+#include "Debug/Log.h"
 
 #define CGLTF_IMPLEMENTATION
 #include <cgltf.h>

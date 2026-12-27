@@ -1,6 +1,6 @@
-﻿#include "BreadEngine.h"
-#include "Application.h"
-#include "Log.h"
+﻿#include "Core/BreadEngine.h"
+#include "Core/Application.h"
+#include "Debug/Log.h"
 
 int main(int, char**)
 {

@@ -488,6 +488,12 @@ void Application::Render()
 		ImGui::EndDisabled();
 
 		ImGui::TextDisabled("Framerate Toggler");
+		if (ImGui::Button("24 (animatic)"))\
+		{
+			ImGui::SameLine();
+			m_VSync = false;
+			SetTargetFPS(24.0f);
+		}
 		if (ImGui::Button("30 FPS"))
 		{
 			ImGui::SameLine();
@@ -635,7 +641,7 @@ void Application::DrawInspector()
 	case InspectorType::Cube:
 		if (m_InspectorCubeIndex >= 0 && m_InspectorCubeIndex < (int)m_CubeTransform.size())
 		{
-			Transform t = m_CubeTransform[m_InspectorCubeIndex];
+			Transform& t = m_CubeTransform[m_InspectorCubeIndex];
 			ImGui::DragFloat3("Position##insp", &t.position.x, 0.1f);
 			ImGui::DragFloat3("Scale##insp", &t.scale.x, 0.05f);
 			if (m_SpinCube)

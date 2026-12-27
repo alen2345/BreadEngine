@@ -13,13 +13,11 @@
 #include "Scene/Terrain.h"
 #include "Scene/Model.h"
 
-enum class InspectorType { None, Camera, Model, Cube};
-
 class Application
 {
 public:
 	void SetTargetFPS(float fps);
-	float GetTargetFPS() const { return m_TargetFPS;  }
+	float GetTargetFPS() const { return m_TargetFPS; }
 
 	Application() = default;
 	~Application();
